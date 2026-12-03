@@ -24,13 +24,26 @@ export class ProjectParams {
 }
 
 export class ProjectListQuery {
-  @ApiPropertyOptional({ type: 'integer', default: 1, minimum: 1 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 1,
+    minimum: 1,
+    maximum: 100000,
+    description: 'Page to return, starting at 1',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100000)
   page: number = 1;
 
-  @ApiPropertyOptional({ type: 'integer', default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 20,
+    minimum: 1,
+    maximum: 100,
+    description: 'Number of items per page',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -72,7 +85,7 @@ export class CreateProjectRequest implements CreateProjectData {
 }
 
 export class UpdateProjectRequest implements UpdateProjectData {
-  @ApiPropertyOptional({ maxLength: 200 })
+  @ApiPropertyOptional({ example: 'Pedestrian bridge, phase 2', maxLength: 200 })
   @Trim()
   @IfPresent()
   @IsString()
@@ -84,6 +97,7 @@ export class UpdateProjectRequest implements UpdateProjectData {
     type: String,
     nullable: true,
     maxLength: 5000,
+    example: 'Working drawings for the approach spans.',
     description: 'Send `null` to clear the description',
   })
   @TrimToNull()

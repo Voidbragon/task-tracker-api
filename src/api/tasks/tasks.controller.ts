@@ -17,6 +17,7 @@ import type { TaskDto } from '../../application/tasks/task.dto.js';
 import { TaskService } from '../../application/tasks/task.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
+import { ApiVersionHeader } from '../common/api-version.js';
 import { DataResponse, PageResponse } from '../common/envelope.js';
 import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
 import {
@@ -26,10 +27,11 @@ import {
   TaskParams,
   UpdateTaskRequest,
 } from './task.requests.js';
-import { TaskResponse } from './task.responses.js';
+import { TaskSerializer } from './task.serializer.js';
 
 @ApiTags('Tasks')
 @Protected()
+@ApiVersionHeader()
 @Controller()
 export class TasksController {
   constructor(private readonly tasks: TaskService) {}
@@ -40,7 +42,7 @@ export class TasksController {
     description:
       'Sorted by deadline, earliest first; tasks without a deadline come last. Filters combine with AND.',
   })
-  @ApiPage(TaskResponse, 'A page of tasks')
+  @ApiPage(TaskSerializer, 'A page of tasks')
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async listTasks(
     @CurrentActor() actor: Actor,
@@ -54,9 +56,10 @@ export class TasksController {
   @Post('projects/:projectId/tasks')
   @ApiOperation({
     summary: 'Create a task in a project',
-    description: 'The task starts in the `todo` status; the current user is recorded as creator.',
+    description:
+      'Any project member may create a task. It starts in the `todo` status; the current user is recorded as creator.',
   })
-  @ApiData(TaskResponse, { status: HttpStatus.CREATED, description: 'The created task' })
+  @ApiData(TaskSerializer, { status: HttpStatus.CREATED, description: 'The created task' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.ProjectNotFound,
@@ -72,8 +75,11 @@ export class TasksController {
   }
 
   @Get('tasks/:taskId')
-  @ApiOperation({ summary: 'Get a task' })
-  @ApiData(TaskResponse, { description: 'The task' })
+  @ApiOperation({
+    summary: 'Get a task',
+    description: 'Any member of the project the task belongs to may read it.',
+  })
+  @ApiData(TaskSerializer, { description: 'The task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async getTask(
     @CurrentActor() actor: Actor,
@@ -87,9 +93,9 @@ export class TasksController {
   @ApiOperation({
     summary: 'Update a task',
     description:
-      'Partial update: only the fields present in the body change. Use it to move a task between statuses, reassign it or change its deadline.',
+      'Partial update: only the fields present in the body change. Use it to move a task between statuses, reassign it or change its deadline. Any project member may update a task.',
   })
-  @ApiData(TaskResponse, { description: 'The updated task' })
+  @ApiData(TaskSerializer, { description: 'The updated task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound, ErrorCode.AssigneeNotProjectMember)
   async updateTask(
     @CurrentActor() actor: Actor,
@@ -104,7 +110,8 @@ export class TasksController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete a task',
-    description: 'Deletes the task with its attachments and comments.',
+    description:
+      'Deletes the task with its attachments and comments. Any project member may do it.',
   })
   @ApiNoContentResponse({ description: 'The task is deleted' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)

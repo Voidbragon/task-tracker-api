@@ -20,13 +20,26 @@ export class CommentParams {
 }
 
 export class CommentListQuery {
-  @ApiPropertyOptional({ type: 'integer', default: 1, minimum: 1 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 1,
+    minimum: 1,
+    maximum: 100000,
+    description: 'Page to return, starting at 1',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100000)
   page: number = 1;
 
-  @ApiPropertyOptional({ type: 'integer', default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 20,
+    minimum: 1,
+    maximum: 100,
+    description: 'Number of items per page',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)

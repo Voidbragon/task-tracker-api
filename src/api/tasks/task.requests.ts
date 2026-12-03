@@ -55,13 +55,26 @@ export class TaskListQuery implements TaskListCriteria {
   @IsCalendarDate()
   dueBefore?: string;
 
-  @ApiPropertyOptional({ type: 'integer', default: 1, minimum: 1 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 1,
+    minimum: 1,
+    maximum: 100000,
+    description: 'Page to return, starting at 1',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100000)
   page: number = 1;
 
-  @ApiPropertyOptional({ type: 'integer', default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({
+    type: 'integer',
+    default: 20,
+    minimum: 1,
+    maximum: 100,
+    description: 'Number of items per page',
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -107,7 +120,7 @@ export class CreateTaskRequest implements CreateTaskData {
 }
 
 export class UpdateTaskRequest implements UpdateTaskData {
-  @ApiPropertyOptional({ maxLength: 200 })
+  @ApiPropertyOptional({ example: 'Verify the wind load calculation', maxLength: 200 })
   @Trim()
   @IfPresent()
   @IsString()
@@ -119,6 +132,7 @@ export class UpdateTaskRequest implements UpdateTaskData {
     type: String,
     nullable: true,
     maxLength: 5000,
+    example: 'Recheck the crowd loading case against DBN V.1.2-15.',
     description: 'Send `null` to clear the description',
   })
   @TrimToNull()

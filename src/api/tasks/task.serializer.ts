@@ -1,18 +1,24 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiSchema } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
 import type { TaskDto } from '../../application/tasks/task.dto.js';
 import { TaskStatus } from '../../domain/tasks/task-status.js';
-import { UserSummaryResponse } from '../users/user-summary.response.js';
+import { UserSummarySerializer } from '../users/user-summary.serializer.js';
 
-export class TaskResponse implements TaskDto {
+@ApiSchema({ name: 'TaskResponse' })
+export class TaskSerializer implements TaskDto {
+  @Expose()
   @ApiProperty({ format: 'uuid', example: '019b0000-0000-7000-8000-000000000201' })
   id!: string;
 
+  @Expose()
   @ApiProperty({ format: 'uuid', example: '019b0000-0000-7000-8000-000000000101' })
   projectId!: string;
 
+  @Expose()
   @ApiProperty({ example: 'Verify the live load calculation for the main span' })
   title!: string;
 
+  @Expose()
   @ApiProperty({
     type: String,
     nullable: true,
@@ -20,23 +26,29 @@ export class TaskResponse implements TaskDto {
   })
   description!: string | null;
 
+  @Expose()
   @ApiProperty({ enum: TaskStatus, enumName: 'TaskStatus', example: TaskStatus.InProgress })
   status!: TaskStatus;
 
+  @Expose()
+  @Type(() => UserSummarySerializer)
   @ApiProperty({
-    type: UserSummaryResponse,
+    type: UserSummarySerializer,
     nullable: true,
     description: '`null` while the task is unassigned',
   })
-  assignee!: UserSummaryResponse | null;
+  assignee!: UserSummarySerializer | null;
 
+  @Expose()
+  @Type(() => UserSummarySerializer)
   @ApiProperty({
-    type: UserSummaryResponse,
+    type: UserSummarySerializer,
     nullable: true,
     description: '`null` when the account of the creator was deleted',
   })
-  createdBy!: UserSummaryResponse | null;
+  createdBy!: UserSummarySerializer | null;
 
+  @Expose()
   @ApiProperty({
     type: String,
     format: 'date',
@@ -46,9 +58,11 @@ export class TaskResponse implements TaskDto {
   })
   dueDate!: string | null;
 
+  @Expose()
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
 
+  @Expose()
   @ApiProperty({ type: String, format: 'date-time' })
   updatedAt!: Date;
 }

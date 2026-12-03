@@ -2,13 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { Page } from '../../application/common/pagination.js';
 
 export class PageMeta {
-  @ApiProperty({ example: 1, description: 'Current page, starting at 1' })
+  @ApiProperty({ type: 'integer', example: 1, description: 'Current page, starting at 1' })
   readonly page: number;
 
-  @ApiProperty({ example: 20, description: 'Page size used for this response' })
+  @ApiProperty({ type: 'integer', example: 20, description: 'Page size used for this response' })
   readonly perPage: number;
 
-  @ApiProperty({ example: 57, description: 'Number of items across all pages' })
+  @ApiProperty({ type: 'integer', example: 57, description: 'Number of items across all pages' })
   readonly total: number;
 
   constructor(page: number, perPage: number, total: number) {

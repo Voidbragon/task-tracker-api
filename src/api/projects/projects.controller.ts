@@ -17,6 +17,7 @@ import type { ProjectDto } from '../../application/projects/project.dto.js';
 import { ProjectService } from '../../application/projects/project.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
+import { ApiVersionHeader } from '../common/api-version.js';
 import { DataResponse, PageResponse } from '../common/envelope.js';
 import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
 import {
@@ -25,10 +26,11 @@ import {
   ProjectParams,
   UpdateProjectRequest,
 } from './project.requests.js';
-import { ProjectResponse } from './project.responses.js';
+import { ProjectSerializer } from './project.serializer.js';
 
 @ApiTags('Projects')
 @Protected()
+@ApiVersionHeader()
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projects: ProjectService) {}
@@ -38,7 +40,7 @@ export class ProjectsController {
     summary: 'List the projects of the current user',
     description: 'Returns the projects the current user is a member of, sorted by name.',
   })
-  @ApiPage(ProjectResponse, 'A page of projects')
+  @ApiPage(ProjectSerializer, 'A page of projects')
   @ApiErrors(ErrorCode.ValidationFailed)
   async listProjects(
     @CurrentActor() actor: Actor,
@@ -53,7 +55,7 @@ export class ProjectsController {
     summary: 'Create a project',
     description: 'The current user becomes the first owner of the new project.',
   })
-  @ApiData(ProjectResponse, { status: HttpStatus.CREATED, description: 'The created project' })
+  @ApiData(ProjectSerializer, { status: HttpStatus.CREATED, description: 'The created project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectKeyTaken)
   async createProject(
     @CurrentActor() actor: Actor,
@@ -64,8 +66,11 @@ export class ProjectsController {
   }
 
   @Get(':projectId')
-  @ApiOperation({ summary: 'Get a project' })
-  @ApiData(ProjectResponse, { description: 'The project' })
+  @ApiOperation({
+    summary: 'Get a project',
+    description: 'Any member of the project may read it.',
+  })
+  @ApiData(ProjectSerializer, { description: 'The project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async getProject(
     @CurrentActor() actor: Actor,
@@ -80,7 +85,7 @@ export class ProjectsController {
     summary: 'Update a project',
     description: 'Partial update: only the fields present in the body change. Owners only.',
   })
-  @ApiData(ProjectResponse, { description: 'The updated project' })
+  @ApiData(ProjectSerializer, { description: 'The updated project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.Forbidden, ErrorCode.ProjectNotFound)
   async updateProject(
     @CurrentActor() actor: Actor,

@@ -6,14 +6,14 @@ import type { AuthenticatedRequest } from './authenticated-request.js';
 
 @Injectable()
 export class BearerAuthGuard implements CanActivate {
-  private readonly scheme = 'Bearer';
+  private readonly scheme = 'bearer';
 
   constructor(private readonly authenticator: Authenticator) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const [scheme, accessToken] = (request.headers.authorization ?? '').split(' ');
-    if (scheme !== this.scheme || accessToken === undefined || accessToken === '') {
+    if (scheme?.toLowerCase() !== this.scheme || accessToken === undefined || accessToken === '') {
       throw new ApplicationError(
         ErrorCode.Unauthenticated,
         'Send the access token in the "Authorization: Bearer <token>" header',

@@ -45,11 +45,12 @@ export const errorCatalog: Readonly<Record<ErrorCode, ErrorDefinition>> = {
   },
   [ErrorCode.AttachmentNotFound]: {
     status: HttpStatus.NOT_FOUND,
-    description: 'The attachment does not exist',
+    description:
+      'The attachment does not exist or belongs to a project the current user cannot see',
   },
   [ErrorCode.CommentNotFound]: {
     status: HttpStatus.NOT_FOUND,
-    description: 'The comment does not exist',
+    description: 'The comment does not exist or belongs to a project the current user cannot see',
   },
   [ErrorCode.ProjectKeyTaken]: {
     status: HttpStatus.CONFLICT,

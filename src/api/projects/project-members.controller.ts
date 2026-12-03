@@ -16,6 +16,7 @@ import type { ProjectMemberDto } from '../../application/projects/project-member
 import { ProjectMemberService } from '../../application/projects/project-member.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
+import { ApiVersionHeader } from '../common/api-version.js';
 import { DataResponse } from '../common/envelope.js';
 import { ApiData, ApiErrors } from '../common/openapi.js';
 import {
@@ -24,10 +25,11 @@ import {
   ProjectMemberParams,
   ProjectMembersParams,
 } from './project-member.requests.js';
-import { ProjectMemberResponse } from './project-member.responses.js';
+import { ProjectMemberSerializer } from './project-member.serializer.js';
 
 @ApiTags('Project members')
 @Protected()
+@ApiVersionHeader()
 @Controller('projects/:projectId/members')
 export class ProjectMembersController {
   constructor(private readonly members: ProjectMemberService) {}
@@ -37,7 +39,7 @@ export class ProjectMembersController {
     summary: 'List the members of a project',
     description: 'Use it to fill an assignee picker. Sorted by the date the member joined.',
   })
-  @ApiData(ProjectMemberResponse, { isArray: true, description: 'All members of the project' })
+  @ApiData(ProjectMemberSerializer, { isArray: true, description: 'All members of the project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async listProjectMembers(
     @CurrentActor() actor: Actor,
@@ -52,7 +54,7 @@ export class ProjectMembersController {
     summary: 'Add a user to a project',
     description: 'Finds the user by email. Owners only.',
   })
-  @ApiData(ProjectMemberResponse, { status: HttpStatus.CREATED, description: 'The new member' })
+  @ApiData(ProjectMemberSerializer, { status: HttpStatus.CREATED, description: 'The new member' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.Forbidden,
@@ -71,7 +73,7 @@ export class ProjectMembersController {
 
   @Patch(':userId')
   @ApiOperation({ summary: 'Change the role of a project member', description: 'Owners only.' })
-  @ApiData(ProjectMemberResponse, { description: 'The member with the new role' })
+  @ApiData(ProjectMemberSerializer, { description: 'The member with the new role' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.Forbidden,

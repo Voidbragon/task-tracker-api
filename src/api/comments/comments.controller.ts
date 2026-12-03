@@ -17,6 +17,7 @@ import { ErrorCode } from '../../application/common/error-code.js';
 import type { CommentDto } from '../../application/comments/comment.dto.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
+import { ApiVersionHeader } from '../common/api-version.js';
 import { DataResponse, PageResponse } from '../common/envelope.js';
 import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
 import {
@@ -26,10 +27,11 @@ import {
   TaskCommentsParams,
   UpdateCommentRequest,
 } from './comment.requests.js';
-import { CommentResponse } from './comment.responses.js';
+import { CommentSerializer } from './comment.serializer.js';
 
 @ApiTags('Comments')
 @Protected()
+@ApiVersionHeader()
 @Controller()
 export class CommentsController {
   constructor(private readonly comments: CommentService) {}
@@ -39,7 +41,7 @@ export class CommentsController {
     summary: 'List the comments of a task',
     description: 'Sorted by creation time, oldest first.',
   })
-  @ApiPage(CommentResponse, 'A page of comments')
+  @ApiPage(CommentSerializer, 'A page of comments')
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async listComments(
     @CurrentActor() actor: Actor,
@@ -55,7 +57,7 @@ export class CommentsController {
     summary: 'Comment on a task',
     description: 'The current user is recorded as the author.',
   })
-  @ApiData(CommentResponse, { status: HttpStatus.CREATED, description: 'The created comment' })
+  @ApiData(CommentSerializer, { status: HttpStatus.CREATED, description: 'The created comment' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async createComment(
     @CurrentActor() actor: Actor,
@@ -68,7 +70,7 @@ export class CommentsController {
 
   @Patch('comments/:commentId')
   @ApiOperation({ summary: 'Edit a comment', description: 'Only the author may edit a comment.' })
-  @ApiData(CommentResponse, { description: 'The edited comment' })
+  @ApiData(CommentSerializer, { description: 'The edited comment' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.Forbidden, ErrorCode.CommentNotFound)
   async updateComment(
     @CurrentActor() actor: Actor,

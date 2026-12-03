@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { MulterModule } from '@nestjs/platform-express';
 import { ApplicationModule } from '../application/application.module.js';
 import { AppConfig } from '../config/app.config.js';
+import { StorageConfig } from '../config/storage.config.js';
 import { AttachmentsController } from './attachments/attachments.controller.js';
 import { CommentsController } from './comments/comments.controller.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
+import { ResponseSerializerInterceptor } from './common/response-serializer.interceptor.js';
 import { RequestValidationPipe } from './common/request-validation.js';
 import { HealthController } from './health/health.controller.js';
 import { ProjectMembersController } from './projects/project-members.controller.js';
@@ -16,8 +18,9 @@ import { TasksController } from './tasks/tasks.controller.js';
   imports: [
     ApplicationModule,
     MulterModule.registerAsync({
-      inject: [AppConfig],
-      useFactory: (config: AppConfig) => ({
+      inject: [AppConfig, StorageConfig],
+      useFactory: (config: AppConfig, storage: StorageConfig) => ({
+        dest: storage.stagingPath,
         limits: { fileSize: config.attachmentMaxSizeBytes, files: 1 },
         defParamCharset: 'utf8',
       }),
@@ -34,6 +37,7 @@ import { TasksController } from './tasks/tasks.controller.js';
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
     { provide: APP_PIPE, useClass: RequestValidationPipe },
+    { provide: APP_INTERCEPTOR, useClass: ResponseSerializerInterceptor },
   ],
 })
 export class ApiModule {}
