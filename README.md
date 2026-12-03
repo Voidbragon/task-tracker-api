@@ -64,12 +64,19 @@ Uploaded files live in the `storage-data` volume, mounted at `/app/storage`. Out
 ## Running
 
 ```sh
-docker compose up --build
+./script/server
+docker compose up --build -d
+docker compose restart app
+docker compose exec app sh
+docker compose logs --follow app
 docker compose down
 docker compose down --volumes
 ```
 
-`down --volumes` also drops the database.
+`script/server` starts the stack, loads the demo data and follows the API log. `src` and
+`test` are mounted into `app`, which builds them on start: `restart app` picks up a code
+change, `up --build` a change of `package.json`. `down --volumes` also drops the database
+and the uploaded files.
 
 ## Migrations
 
@@ -100,6 +107,10 @@ three comments.
 ./script/check
 ./script/test
 ./script/test test/api
+docker compose exec app npm run lint
+docker compose exec app npm run typecheck
+docker compose exec app npm run format
+docker compose exec -e DATABASE_NAME=task_tracker_test app npm test
 ```
 
 `check` runs the formatter check, the linter, the type checker and the tests inside the `app`
