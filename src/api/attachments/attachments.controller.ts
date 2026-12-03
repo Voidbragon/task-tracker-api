@@ -181,7 +181,7 @@ export class AttachmentsController {
       contentType: file.mimetype,
       sizeBytes: file.size,
       stagedPath: file.path,
-      metadata: body.metadata === undefined ? {} : JSON.parse(body.metadata),
+      metadata: body.parsedMetadata(),
     };
   }
 }

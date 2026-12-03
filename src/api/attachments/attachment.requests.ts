@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsJSON, IsOptional, IsUUID, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, IsUUID, MaxLength, Min } from 'class-validator';
 import { IsJsonObject } from '#api/common/input-rules.js';
+import type { AttachmentMetadata } from '#domain/attachments/attachment-version.js';
 
 export class TaskAttachmentsParams {
   @ApiProperty({ format: 'uuid', description: 'Task id' })
@@ -30,9 +31,12 @@ export class AttachmentVersionParams {
 export class UploadAttachmentFields {
   @IsOptional()
   @MaxLength(4000)
-  @IsJSON()
   @IsJsonObject()
   metadata?: string;
+
+  parsedMetadata(): AttachmentMetadata {
+    return this.metadata === undefined ? {} : JSON.parse(this.metadata);
+  }
 }
 
 export class UploadAttachmentRequest {
