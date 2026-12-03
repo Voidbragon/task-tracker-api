@@ -111,7 +111,8 @@ every run.
 ## Architecture
 
 Clean Architecture: dependencies point inwards, and the linter rejects an import that points
-the other way (`.oxlintrc.json`). `src/app.module.ts` wires the layers together.
+the other way (`.oxlintrc.json`). `src/app.module.ts` wires the layers together; API and
+Infrastructure read their settings from `src/config`, which validates the environment at start.
 
 ```mermaid
 flowchart LR
@@ -119,12 +120,9 @@ flowchart LR
   infrastructure["<b>Infrastructure</b> · src/infrastructure<br/>TypeORM, migrations, JWT, file storage"]
   application["<b>Application</b> · src/application<br/>services, ports, error codes"]
   domain["<b>Domain</b> · src/domain<br/>entities"]
-  config["<b>Config</b> · src/config<br/>validated environment"]
   api --> application
   infrastructure --> application
   application --> domain
-  api --> config
-  infrastructure --> config
 ```
 
 - **Contracts.** A service or a repository is an abstract class: the type its consumer depends
