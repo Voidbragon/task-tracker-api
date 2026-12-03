@@ -1,0 +1,130 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "node": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": [
+      "error",
+      {
+        "allowWithDecorator": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/domain/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/application/**",
+                  "**/infrastructure/**",
+                  "**/api/**",
+                  "**/config/**"
+                ],
+                "message": "The domain layer depends on nothing outside itself."
+              },
+              {
+                "regex": "^[^.]",
+                "message": "The domain layer imports no packages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/application/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/infrastructure/**",
+                  "**/api/**",
+                  "**/config/**"
+                ],
+                "message": "The application layer depends only on the domain layer."
+              },
+              {
+                "group": [
+                  "typeorm",
+                  "typeorm/**",
+                  "pg",
+                  "express",
+                  "zod",
+                  "class-validator",
+                  "class-transformer",
+                  "@nestjs/core",
+                  "@nestjs/typeorm",
+                  "@nestjs/swagger",
+                  "@nestjs/platform-express"
+                ],
+                "message": "The application layer stays free of persistence, HTTP and validation libraries."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/infrastructure/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/api/**"
+                ],
+                "message": "The infrastructure layer does not depend on the API layer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/api/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/infrastructure/**",
+                  "typeorm",
+                  "typeorm/**",
+                  "@nestjs/typeorm"
+                ],
+                "message": "The API layer reaches storage only through application contracts."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

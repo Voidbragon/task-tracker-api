@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+# shellcheck source=script/_lib.sh
+. "$(dirname "$0")/_lib.sh"
+
+ensure_env_file
+if [ "${1:-}" = "--" ]; then
+  shift
+fi
+docker compose build --quiet tools
+in_tools npx vitest run "$@"

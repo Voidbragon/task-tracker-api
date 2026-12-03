@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+# shellcheck source=script/_lib.sh
+. "$(dirname "$0")/_lib.sh"
+
+failed=0
+
+step() {
+  name=$1
+  shift
+  if output=$("$@" 2>&1); then
+    echo "ok    $name"
+  else
+    echo "FAIL  $name"
+    echo "$output"
+    failed=1
+  fi
+}
+
+ensure_env_file
+step "build tools image" docker compose build --quiet tools
+step "format" in_tools npm run --silent format:check
+step "lint" in_tools npm run --silent lint
+step "typecheck" in_tools npm run --silent typecheck
+step "tests" in_tools npm run --silent test
+exit "$failed"
