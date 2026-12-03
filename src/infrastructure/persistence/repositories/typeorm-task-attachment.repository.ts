@@ -32,6 +32,10 @@ export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
     return this.attachments.findOneBy({ id });
   }
 
+  findByIdForUpdate(id: string): Promise<TaskAttachment | null> {
+    return this.attachments.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+  }
+
   findByTask(taskId: string): Promise<TaskAttachment[]> {
     return this.attachments.find({
       where: { taskId },
@@ -40,15 +44,13 @@ export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
   }
 
   create(attachment: NewTaskAttachment): Promise<TaskAttachment> {
-    return withConstraintErrors(this.constraintErrors, async () => {
-      const latestVersion = await this.attachments.maximum('version', {
-        taskId: attachment.taskId,
-        slug: attachment.slug,
-      });
-      return this.attachments.save(
-        this.attachments.create({ ...attachment, version: (latestVersion ?? 0) + 1 }),
-      );
-    });
+    return withConstraintErrors(this.constraintErrors, () =>
+      this.attachments.save(this.attachments.create(attachment)),
+    );
+  }
+
+  async touch(id: string): Promise<void> {
+    await this.attachments.update({ id }, { updatedAt: () => 'now()' });
   }
 
   async delete(id: string): Promise<boolean> {

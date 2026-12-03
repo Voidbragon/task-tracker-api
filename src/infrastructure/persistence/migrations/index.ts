@@ -4,6 +4,7 @@ import { CreateProjectMembersTable1796299200002 } from './1796299200002-create-p
 import { CreateTasksTable1796299200003 } from './1796299200003-create-tasks-table.js';
 import { CreateTaskAttachmentsTable1796299200004 } from './1796299200004-create-task-attachments-table.js';
 import { CreateTaskCommentsTable1796299200005 } from './1796299200005-create-task-comments-table.js';
+import { CreateTaskAttachmentVersionsTable1796299200006 } from './1796299200006-create-task-attachment-versions-table.js';
 
 export const migrations = [
   CreateUsersTable1796299200000,
@@ -12,4 +13,5 @@ export const migrations = [
   CreateTasksTable1796299200003,
   CreateTaskAttachmentsTable1796299200004,
   CreateTaskCommentsTable1796299200005,
+  CreateTaskAttachmentVersionsTable1796299200006,
 ];

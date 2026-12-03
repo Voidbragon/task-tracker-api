@@ -21,6 +21,11 @@ const tasks = {
   chillerSelection: '019b0000-0000-7000-8000-000000000206',
 };
 
+const attachments = {
+  loadCalculation: '019b0000-0000-7000-8000-000000000301',
+  deckPlate: '019b0000-0000-7000-8000-000000000302',
+};
+
 export const demoData = {
   users: [
     { id: users.olena, email: 'olena.kovalenko@example.com', fullName: 'Olena Kovalenko' },
@@ -112,30 +117,45 @@ export const demoData = {
   ],
   taskAttachments: [
     {
-      id: '019b0000-0000-7000-8000-000000000301',
+      id: attachments.loadCalculation,
       taskId: tasks.loadCalculation,
-      uploadedById: users.taras,
-      name: 'main-span-load-calculation.pdf',
-      slug: 'main-span-load-calculation-pdf',
+      name: 'main-span-load-calculation.txt',
+    },
+    { id: attachments.deckPlate, taskId: tasks.deckDrawings, name: 'deck-plate.dxf' },
+  ],
+  taskAttachmentVersions: [
+    {
+      id: '019b0000-0000-7000-8000-000000000311',
+      attachmentId: attachments.loadCalculation,
       version: 1,
-      metaData: {
-        contentType: 'application/pdf',
-        sizeBytes: 482_113,
-        storageKey: `tasks/${tasks.loadCalculation}/main-span-load-calculation-pdf/1`,
-      },
+      originalName: 'main-span-load-calculation.txt',
+      contentType: 'text/plain',
+      storageKey: 'demo/main-span-load-calculation-v1.txt',
+      content: 'Main span, crowd loading 5 kPa, utilisation 0.82.\n',
+      metadata: { standard: 'DBN V.1.2-15' },
+      uploadedById: users.taras,
     },
     {
-      id: '019b0000-0000-7000-8000-000000000302',
-      taskId: tasks.deckDrawings,
-      uploadedById: users.iryna,
-      name: 'deck-plate-rev-b.dwg',
-      slug: 'deck-plate-rev-b-dwg',
+      id: '019b0000-0000-7000-8000-000000000312',
+      attachmentId: attachments.deckPlate,
       version: 1,
-      metaData: {
-        contentType: 'image/vnd.dwg',
-        sizeBytes: 3_904_512,
-        storageKey: `tasks/${tasks.deckDrawings}/deck-plate-rev-b-dwg/1`,
-      },
+      originalName: 'deck-plate.dxf',
+      contentType: 'image/vnd.dxf',
+      storageKey: 'demo/deck-plate-v1.dxf',
+      content: '0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nEOF\n',
+      metadata: { sheet: 'S-04', revision: 'A' },
+      uploadedById: users.iryna,
+    },
+    {
+      id: '019b0000-0000-7000-8000-000000000313',
+      attachmentId: attachments.deckPlate,
+      version: 2,
+      originalName: 'deck-plate-rev-b.dxf',
+      contentType: 'image/vnd.dxf',
+      storageKey: 'demo/deck-plate-v2.dxf',
+      content: '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n0\nENDSEC\n0\nEOF\n',
+      metadata: { sheet: 'S-04', revision: 'B' },
+      uploadedById: users.iryna,
     },
   ],
   taskComments: [

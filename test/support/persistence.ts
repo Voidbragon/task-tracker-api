@@ -17,6 +17,6 @@ export async function startPersistence(): Promise<Persistence> {
 
 export async function emptyDatabase(dataSource: DataSource): Promise<void> {
   await dataSource.query(
-    'TRUNCATE users, projects, project_members, tasks, task_attachments, task_comments',
+    'TRUNCATE users, projects, project_members, tasks, task_attachments, task_attachment_versions, task_comments',
   );
 }

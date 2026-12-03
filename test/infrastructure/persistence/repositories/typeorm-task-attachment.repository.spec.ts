@@ -1,25 +1,9 @@
-import {
-  TaskAttachmentRepository,
-  type NewTaskAttachment,
-} from '../../../../src/application/attachments/task-attachment.repository.js';
+import { TaskAttachmentRepository } from '../../../../src/application/attachments/task-attachment.repository.js';
 import { ErrorCode } from '../../../../src/application/common/error-code.js';
+import { TaskAttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/task-attachment-version.entity.js';
 import { errorCodeOf } from '../../../support/application-error.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
-
-function drawingOf(taskId: string, sizeBytes: number = 1024): NewTaskAttachment {
-  return {
-    taskId,
-    uploadedById: null,
-    name: 'Deck plate (rev. B).dwg',
-    slug: 'deck-plate-rev-b-dwg',
-    metaData: {
-      contentType: 'image/vnd.dwg',
-      sizeBytes,
-      storageKey: `tasks/${taskId}/deck-plate-rev-b-dwg`,
-    },
-  };
-}
 
 describe('TypeOrmTaskAttachmentRepository', () => {
   let persistence: Persistence;
@@ -40,67 +24,58 @@ describe('TypeOrmTaskAttachmentRepository', () => {
     await persistence.module.close();
   });
 
-  it('reads back the metadata of a stored file, extra keys included', async () => {
-    const project = await factory.project();
-    const task = await factory.task(project);
-    const drawing = drawingOf(task.id);
-    const metaData = { ...drawing.metaData, sheetCount: 12 };
+  it('creates an attachment of a task', async () => {
+    const task = await factory.task(await factory.project());
 
-    const created = await attachments.create({ ...drawing, metaData });
+    const created = await attachments.create({ taskId: task.id, name: 'Deck plate (rev. B).dwg' });
 
-    const stored = await attachments.findById(created.id);
-    expect(stored).toMatchObject({ name: drawing.name, slug: drawing.slug, version: 1, metaData });
+    const found = await attachments.findById(created.id);
+    expect(found).toMatchObject({ taskId: task.id, name: 'Deck plate (rev. B).dwg' });
   });
 
-  it('keeps the size of a file larger than 2 GiB', async () => {
-    const project = await factory.project();
-    const task = await factory.task(project);
-    const fiveGibibytes = 5 * 1024 ** 3;
-
-    const created = await attachments.create(drawingOf(task.id, fiveGibibytes));
-
-    const stored = await attachments.findById(created.id);
-    expect(stored?.metaData.sizeBytes).toBe(fiveGibibytes);
-  });
-
-  it('numbers the uploads of the same file to a task as consecutive versions', async () => {
-    const project = await factory.project();
-    const task = await factory.task(project);
-
-    const first = await attachments.create(drawingOf(task.id));
-    const second = await attachments.create(drawingOf(task.id));
-
-    expect([first.version, second.version]).toEqual([1, 2]);
-  });
-
-  it('starts the versions of a file again in another task', async () => {
-    const project = await factory.project();
-    const task = await factory.task(project);
-    const other = await factory.task(project);
-    await attachments.create(drawingOf(task.id));
-
-    const created = await attachments.create(drawingOf(other.id));
-
-    expect(created.version).toBe(1);
-  });
-
-  it('refuses an attachment for a task that does not exist', async () => {
+  it('refuses an attachment of a task that does not exist', async () => {
     const code = await errorCodeOf(
-      attachments.create(drawingOf('019b0000-0000-7000-8000-00000000ffff')),
+      attachments.create({ taskId: '019b0000-0000-7000-8000-00000000ffff', name: 'a.pdf' }),
     );
 
     expect(code).toBe(ErrorCode.TaskNotFound);
   });
 
-  it('lists only the attachments of the task', async () => {
+  it('lists the attachments of one task, oldest first', async () => {
     const project = await factory.project();
     const task = await factory.task(project);
-    const other = await factory.task(project);
-    const drawing = await factory.attachment(task);
-    await factory.attachment(other);
+    const first = await factory.attachment(task, { createdAt: new Date('2026-01-01T00:00:00Z') });
+    const second = await factory.attachment(task, { createdAt: new Date('2026-02-01T00:00:00Z') });
+    await factory.attachment(await factory.task(project));
 
-    const found = await attachments.findByTask(task.id);
+    const listed = await attachments.findByTask(task.id);
 
-    expect(found.map((attachment) => attachment.id)).toEqual([drawing.id]);
+    expect(listed.map((attachment) => attachment.id)).toEqual([first.id, second.id]);
+  });
+
+  it('moves the update time forward when touched', async () => {
+    const task = await factory.task(await factory.project());
+    const attachment = await factory.attachment(task, {
+      updatedAt: new Date('2026-01-01T00:00:00Z'),
+    });
+
+    await attachments.touch(attachment.id);
+
+    const touched = await attachments.findById(attachment.id);
+    expect(touched?.updatedAt.getTime()).toBeGreaterThan(attachment.updatedAt.getTime());
+  });
+
+  it('deletes an attachment together with its versions', async () => {
+    const task = await factory.task(await factory.project());
+    const attachment = await factory.attachment(task);
+    await factory.version(attachment);
+
+    const deleted = await attachments.delete(attachment.id);
+
+    const versions = await persistence.dataSource.manager.countBy(TaskAttachmentVersionEntity, {
+      attachmentId: attachment.id,
+    });
+    expect(deleted).toBe(true);
+    expect(versions).toBe(0);
   });
 });

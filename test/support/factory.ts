@@ -3,6 +3,7 @@ import { ProjectRole } from '../../src/domain/projects/project-role.js';
 import { TaskStatus } from '../../src/domain/tasks/task-status.js';
 import { ProjectMemberEntity } from '../../src/infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '../../src/infrastructure/persistence/entities/project.entity.js';
+import { TaskAttachmentVersionEntity } from '../../src/infrastructure/persistence/entities/task-attachment-version.entity.js';
 import { TaskAttachmentEntity } from '../../src/infrastructure/persistence/entities/task-attachment.entity.js';
 import { TaskCommentEntity } from '../../src/infrastructure/persistence/entities/task-comment.entity.js';
 import { TaskEntity } from '../../src/infrastructure/persistence/entities/task.entity.js';
@@ -90,18 +91,31 @@ export class Factory {
     task: TaskEntity,
     overrides: Partial<TaskAttachmentEntity> = {},
   ): Promise<TaskAttachmentEntity> {
-    const number = this.next();
     return this.dataSource.manager.save(
       this.dataSource.manager.create(TaskAttachmentEntity, {
         taskId: task.id,
+        name: `drawing-${this.next()}.pdf`,
+        ...overrides,
+      }),
+    );
+  }
+
+  version(
+    attachment: TaskAttachmentEntity,
+    overrides: Partial<TaskAttachmentVersionEntity> = {},
+  ): Promise<TaskAttachmentVersionEntity> {
+    const number = this.next();
+    return this.dataSource.manager.save(
+      this.dataSource.manager.create(TaskAttachmentVersionEntity, {
+        attachmentId: attachment.id,
+        version: 1,
+        originalName: attachment.name,
+        contentType: 'application/pdf',
+        sizeBytes: 1024,
+        checksumSha256: 'a'.repeat(64),
+        storageKey: `test/${attachment.id}/${number}`,
+        metadata: {},
         uploadedById: null,
-        name: `drawing-${number}.pdf`,
-        slug: `drawing-${number}-pdf`,
-        metaData: {
-          contentType: 'application/pdf',
-          sizeBytes: 1024,
-          storageKey: `tasks/${task.id}/drawing-${number}-pdf/1`,
-        },
         ...overrides,
       }),
     );
