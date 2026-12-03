@@ -3,8 +3,9 @@
 Backend of a task tracker for engineering projects: projects, tasks, file attachments, comments.
 
 The infrastructure layer is complete. The application and API layers are contracts: every
-endpoint is routed, validated and documented, and answers `501 NOT_IMPLEMENTED` where the
-business logic would run.
+endpoint is routed, validated and documented. Token verification is not implemented, so a
+running instance answers `401` without a token and `501 NOT_IMPLEMENTED` with one; validation
+and the use-case stubs behind it are exercised by the tests, which sign a user in.
 
 ## Prerequisites
 
@@ -21,7 +22,7 @@ migrations, loads the demo data and starts the API.
 
 - Swagger UI: http://localhost:3000/docs
 - OpenAPI document: http://localhost:3000/docs/openapi.json
-- Health check: http://localhost:3000/api/v1/health
+- Health check: http://localhost:3000/api/health
 
 Without a POSIX shell, copy `.env.example` to `.env`, fill in the two passwords and run
 `docker compose up --build`.
@@ -34,6 +35,9 @@ Read from `.env` by Compose and handed to the containers.
 - `CORS_ORIGINS` - comma-separated origins of browser clients; empty allows none
 - `SWAGGER_ENABLED` - `true` serves Swagger UI and the OpenAPI document; off by default
 - `ATTACHMENT_MAX_SIZE_BYTES` - upload size limit, 25 MB by default
+
+Uploaded files live in the `storage-data` volume, mounted at `/app/storage`. Outside Compose
+`STORAGE_PATH` sets the folder, `storage` in the project by default.
 
 ### Database
 
@@ -94,10 +98,13 @@ Clean Architecture in four layers; a layer imports only the layers listed for it
 | Domain | `src/domain` | Entities and their enumerations | nothing |
 | Application | `src/application` | Service contracts, DTOs, repository, storage and unit-of-work ports, error codes | domain |
 | Infrastructure | `src/infrastructure` | TypeORM entities, repositories, migrations, seed, file storage | application, domain |
-| API | `src/api` | Controllers, request and response models, validation, error mapping, OpenAPI | application, domain |
+| API | `src/api` | Controllers, request DTOs, response serializers, validation, error mapping, OpenAPI | application, domain |
+| Config | `src/config` | Environment schema and typed settings | nothing |
 
 `src/app.module.ts` is the composition root. `src/config` validates the environment at start and
-stops the process with the list of invalid keys.
+stops the process with the list of invalid keys; infrastructure and API read their settings from
+it. Each layer has one Nest module, so `@nestjs/common` is the only package the application
+layer imports.
 
 - **Dependency rule.** The linter rejects an import that crosses a layer in the wrong
   direction (`.oxlintrc.json`), so the table above is checked on every run of `script/check`.
@@ -116,12 +123,21 @@ stops the process with the list of invalid keys.
   entity manager from there, so a repository method has no transaction parameter.
 - **Constraint errors.** A repository translates the constraint violations it expects
   (a taken project key, an assignee outside the project) into application errors with a
-  stable code. The database stays the one place where concurrent requests cannot both pass.
+  stable code, so for these rules the database is where concurrent requests cannot both pass.
+- **Rules the schema cannot hold.** "A project keeps at least one owner" spans rows, so it is
+  a use-case check inside a unit of work that first calls `ProjectRepository.findByIdForUpdate`:
+  the row lock makes membership changes of one project run one at a time.
 - **Authentication.** The contract declares JWT Bearer. `BearerAuthGuard` extracts the token
   and hands it to the `Authenticator` port, which is not implemented: a request without a
   token answers `401`, a request with one answers `501`.
-- **Files.** Upload goes through the `FileStorage` port. Its implementation discards the
-  bytes; only the metadata row is stored.
+- **Files.** Multer streams an upload to `storage/tmp`, so a file is never held in memory.
+  The use case gets the path of the staged file and hands it to the `FileStorage` port;
+  `LocalFileStorage` streams it to `storage/attachments/<key>`. The staged file is removed
+  when the request ends, whatever its outcome.
+- **Responses.** A controller returns what the service gave it; `ResponseSerializerInterceptor`
+  turns it into the serializer class named in `@ApiData` / `@ApiPage` and drops every field
+  the serializer does not expose. The same class is the response schema in OpenAPI, so the
+  documented shape and the sent one cannot differ. Request DTOs describe and clean the input.
 - **API surface.** A success is `{ data }` or `{ data, meta }`, a failure is
   `{ error: { code, message, details } }`. `error-catalog.ts` maps every error code to its
   HTTP status and to the description shown in Swagger.
@@ -150,12 +166,19 @@ erDiagram
 - **Delete behaviour.** Rows that mean nothing without their parent cascade (members, tasks,
   attachments and comments of a project). Author columns (`created_by_id`, `author_id`,
   `uploaded_by_id`) are set to null, so history survives a deleted account.
+- **Attachments.** `name` is the file name as uploaded, `slug` its URL-safe form and
+  `version` counts the uploads of one slug to a task, unique as `(task_id, slug, version)`.
+  Everything else about a file (content type, size, storage key) is in `meta_data jsonb`, so
+  a new property of a file needs no migration.
+- **Input cleanliness.** Trimming and non-blank rules are the job of the request DTOs. The
+  database checks only what protects integrity: value sets, the project key format, a
+  lower-case e-mail behind its unique constraint.
 - **Status and role.** `varchar` with a `CHECK` listing the values, not a native enum: a row
   reads without the application and changing the set is an ordinary migration.
 - **Deadline.** A `date`, because a deadline is a calendar day and has no time zone.
-- **Indexes.** One per foreign key and per list query: tasks by
-  `(project_id, status, due_date)` and `(project_id, assignee_id)`, attachments and comments
-  by `(task_id, created_at)`.
+- **Indexes.** One per foreign key and per list query: tasks by `(project_id, due_date, id)`
+  for the default list, `(project_id, status, due_date)` and `(project_id, assignee_id)` for
+  the filters; attachments and comments by `(task_id, created_at)`.
 - **Migrations.** One per table, written with the TypeORM `Table` API and explicit constraint
   names (`<table>_<columns>_<kind>`); `synchronize` is off. A test fails when the migrated
   schema and the entities disagree on a column, a key, an index or a constraint name. The
