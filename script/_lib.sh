@@ -24,6 +24,14 @@ ensure_env_key() {
   fi
 }
 
-in_tools() {
-  docker compose run --rm --quiet-pull tools "$@"
+start_app() {
+  docker compose up --build --detach --wait app
+}
+
+in_app() {
+  docker compose exec -T app "$@"
+}
+
+in_app_test() {
+  docker compose exec -T -e DATABASE_NAME="$(sed -n 's/^DATABASE_NAME=//p' .env)_test" app "$@"
 }

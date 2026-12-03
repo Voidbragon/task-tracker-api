@@ -15,8 +15,9 @@ from Swagger UI.
 ./script/setup
 ```
 
-It creates `.env` with generated passwords, builds the image, starts PostgreSQL, applies the
-migrations, loads the demo data and starts the API.
+It creates `.env` with generated passwords, builds the image, starts PostgreSQL and the API
+(which applies the migrations on start) and loads the demo data. The stack is two containers,
+`app` and `db`; both read `.env` through `env_file`.
 
 - Swagger UI: http://localhost:3000/docs
 - OpenAPI document: http://localhost:3000/docs/openapi.json
@@ -31,8 +32,8 @@ To try it in Swagger UI: call `POST /api/auth/demo-login` with a seeded email, p
 
 Every versioned endpoint needs the `X-API-Version: 1` header; Swagger UI sends it.
 
-Without a POSIX shell, copy `.env.example` to `.env`, fill in the two passwords and `JWT_SECRET` and run
-`docker compose up --build`.
+Without a POSIX shell, copy `.env.example` to `.env`, fill in the two passwords and `JWT_SECRET`, run
+`docker compose up --build -d` and then `docker compose exec app npm run seed`.
 
 ## Configuration
 
@@ -72,11 +73,11 @@ docker compose down --volumes
 
 ## Migrations
 
-Applied by the `migrate` service on every `up`, before the API starts.
+Applied by the `app` container on every start, before the API listens.
 
 ```sh
-docker compose run --rm migrate
-docker compose run --rm migrate npm run migration:revert
+docker compose exec app npm run migration:run
+docker compose exec app npm run migration:revert
 ```
 
 One migration per table, in `src/infrastructure/persistence/migrations`. A new one is a class
@@ -84,10 +85,10 @@ built with the TypeORM `Table` API and listed in `index.ts`.
 
 ## Seeders
 
-Loaded by the `seed` service after the migrations. Running it again adds and overwrites nothing.
+Loaded by `script/setup`. Running it again adds and overwrites nothing.
 
 ```sh
-docker compose run --rm seed
+docker compose exec app npm run seed
 ```
 
 The demo data is two projects (`BRIDGE`, `HVAC`), three users, six tasks, two attachments and
@@ -101,8 +102,9 @@ three comments.
 ./script/test test/api
 ```
 
-`check` runs the formatter check, the linter, the type checker and the tests. The tests run
-against a real PostgreSQL in the `<name>_test` database.
+`check` runs the formatter check, the linter, the type checker and the tests inside the `app`
+container, where `src` and `test` are mounted. The tests run against a real PostgreSQL in the
+`<name>_test` database.
 
 ## Architecture
 

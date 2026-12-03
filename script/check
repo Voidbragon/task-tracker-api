@@ -18,9 +18,9 @@ step() {
 }
 
 ensure_env_file
-step "build tools image" docker compose build --quiet tools
-step "format" in_tools npm run --silent format:check
-step "lint" in_tools npm run --silent lint
-step "typecheck" in_tools npm run --silent typecheck
-step "tests" in_tools npm run --silent test
+step "start app" start_app
+step "format" in_app npm run --silent format:check
+step "lint" in_app npm run --silent lint
+step "typecheck" in_app npm run --silent typecheck
+step "tests" in_app_test npm run --silent test
 exit "$failed"

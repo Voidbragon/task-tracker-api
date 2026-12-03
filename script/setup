@@ -4,7 +4,8 @@ set -eu
 . "$(dirname "$0")/_lib.sh"
 
 ensure_env_file
-docker compose up --build --detach --wait app
+start_app
+in_app npm run --silent seed
 address=$(docker compose port app 3000)
 echo "API:        http://$address/api (header X-API-Version: 1)"
 echo "Swagger UI: http://$address/docs"
