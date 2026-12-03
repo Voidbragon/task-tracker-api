@@ -58,9 +58,13 @@ services:
     pull_policy: never
     restart: "no"
     init: true
-    environment: *database-environment
+    environment:
+      <<: *database-environment
+      STORAGE_PATH: /app/storage
     command: ["npm", "run", "seed"]
     networks: [internal]
+    volumes:
+      - storage-data:/app/storage
     depends_on:
       migrate: { condition: service_completed_successfully }
     logging: *logging
@@ -79,6 +83,9 @@ services:
       SWAGGER_ENABLED: ${SWAGGER_ENABLED}
       ATTACHMENT_MAX_SIZE_BYTES: ${ATTACHMENT_MAX_SIZE_BYTES}
       STORAGE_PATH: /app/storage
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS}
+      DEMO_LOGIN_ENABLED: ${DEMO_LOGIN_ENABLED}
     networks: [internal]
     volumes:
       - storage-data:/app/storage
@@ -101,6 +108,7 @@ services:
     environment:
       <<: *database-environment
       DATABASE_NAME: ${DATABASE_NAME}_test
+      JWT_SECRET: ${JWT_SECRET}
     networks: [internal]
     volumes:
       - ./src:/app/src:ro

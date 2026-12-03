@@ -1,56 +1,16 @@
-import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import type {
-  AttachmentDto,
-  UploadAttachmentData,
-} from '../../src/application/attachments/attachment.dto.js';
-import { AttachmentService } from '../../src/application/attachments/attachment.service.js';
-import type { Actor } from '../../src/application/common/actor.js';
+import { DataSource } from 'typeorm';
 import { AppConfig } from '../../src/config/app.config.js';
 import { StorageConfig } from '../../src/config/storage.config.js';
-import { signedIn, startApi, type Api } from '../support/api.js';
-
-class EchoingAttachmentService extends AttachmentService {
-  async list(): Promise<AttachmentDto[]> {
-    return [];
-  }
-
-  async upload(_actor: Actor, taskId: string, file: UploadAttachmentData): Promise<AttachmentDto> {
-    const staged = await readFile(file.stagedPath);
-    const attachment = {
-      id: '019b0000-0000-7000-8000-000000000301',
-      taskId,
-      name: file.name,
-      slug: 'drawing-dwg',
-      version: 1,
-      metaData: {
-        contentType: file.contentType,
-        sizeBytes: file.sizeBytes,
-        storageKey: `tasks/${taskId}/drawing-dwg/1`,
-        sha256: createHash('sha256').update(staged).digest('hex'),
-      },
-      downloadUrl: 'https://files.invalid/drawing',
-      uploadedBy: {
-        id: '019b0000-0000-7000-8000-000000000001',
-        email: 'olena.kovalenko@example.com',
-        fullName: 'Olena Kovalenko',
-        passwordHash: 'not for clients',
-      },
-      createdAt: new Date('2026-12-03T10:00:00.000Z'),
-    };
-    return attachment;
-  }
-
-  async delete(): Promise<void> {}
-}
+import { as, startApi, type Api } from '../support/api.js';
+import { Factory } from '../support/factory.js';
+import { emptyDatabase } from '../support/persistence.js';
 
 describe('HTTP contract', () => {
   const apiVersion = { 'X-API-Version': '1' };
-  const projectId = '019b0000-0000-7000-8000-000000000101';
-  const taskId = '019b0000-0000-7000-8000-000000000201';
 
   describe('without a verified access token', () => {
     let api: Api;
@@ -87,14 +47,14 @@ describe('HTTP contract', () => {
       expect(response.body).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
     });
 
-    it('says that token verification is not implemented when a bearer token is sent', async () => {
+    it('refuses a bearer token that is not signed by the API', async () => {
       const response = await request(api.getHttpServer())
         .get('/api/projects')
         .set(apiVersion)
         .set('Authorization', 'Bearer any-token');
 
-      expect(response.status).toBe(501);
-      expect(response.body).toMatchObject({ error: { code: 'NOT_IMPLEMENTED' } });
+      expect(response.status).toBe(401);
+      expect(response.body).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
     });
 
     it('does not route a versioned endpoint called without the version header', async () => {
@@ -123,33 +83,44 @@ describe('HTTP contract', () => {
 
   describe('for a signed-in user', () => {
     let api: Api;
+    let call: ReturnType<typeof as>;
+    let projectId: string;
+    let taskId: string;
 
     beforeAll(async () => {
       api = await startApi((builder) =>
-        signedIn(builder)
-          .overrideProvider(AppConfig)
-          .useValue(new AppConfig(3000, [], false, 16)),
+        builder.overrideProvider(AppConfig).useValue(new AppConfig(3000, [], false, 16)),
       );
+      const dataSource = api.get(DataSource);
+      await emptyDatabase(dataSource);
+      const factory = new Factory(dataSource);
+      const { project, member } = await factory.projectWithMember();
+      call = as(api, member);
+      const task = await factory.task(project);
+      projectId = project.id;
+      taskId = task.id;
     });
 
     afterAll(async () => {
       await api.close();
     });
 
-    function call(method: 'get' | 'post' | 'patch', path: string): request.Test {
-      const server = request(api.getHttpServer());
-      return server[method](path).set(apiVersion).set('Authorization', 'Bearer token');
-    }
-
-    it('reaches the unimplemented use case with a valid request', async () => {
+    it('answers a valid request with the created resource in the data envelope', async () => {
       const response = await call('post', '/api/projects').send({
         key: 'BRIDGE',
         name: 'Pedestrian bridge',
       });
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(201);
       expect(response.body).toEqual({
-        error: { code: 'NOT_IMPLEMENTED', message: 'Creating a project is not implemented yet' },
+        data: {
+          id: expect.any(String),
+          key: 'BRIDGE',
+          name: 'Pedestrian bridge',
+          description: null,
+          createdAt: expect.any(String),
+          updatedAt: expect.any(String),
+        },
       });
     });
 
@@ -183,7 +154,7 @@ describe('HTTP contract', () => {
     it('accepts a page size of 100', async () => {
       const response = await call('get', '/api/projects?perPage=100');
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(200);
     });
 
     it('rejects a page size of 101', async () => {
@@ -196,7 +167,7 @@ describe('HTTP contract', () => {
     it('accepts null to clear an optional field in a partial update', async () => {
       const response = await call('patch', `/api/tasks/${taskId}`).send({ dueDate: null });
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(200);
     });
 
     it('rejects null for a field that cannot be empty in a partial update', async () => {
@@ -212,7 +183,7 @@ describe('HTTP contract', () => {
         dueDate: '2027-02-28',
       });
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(201);
     });
 
     it('rejects a deadline on a day that does not exist', async () => {
@@ -242,7 +213,7 @@ describe('HTTP contract', () => {
         'drawing.pdf',
       );
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(201);
     });
 
     it('rejects an uploaded file one byte over the size limit', async () => {
@@ -282,7 +253,7 @@ describe('HTTP contract', () => {
         `${'a'.repeat(251)}.pdf`,
       );
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(201);
     });
 
     it('rejects an uploaded file with a name of 256 characters', async () => {
@@ -313,17 +284,19 @@ describe('HTTP contract', () => {
     let storagePath: string;
     let storage: StorageConfig;
     let api: Api;
+    let call: ReturnType<typeof as>;
+    let taskId: string;
 
     beforeAll(async () => {
       storagePath = await mkdtemp(join(tmpdir(), 'task-tracker-upload-'));
       storage = new StorageConfig(storagePath);
-      api = await startApi((builder) =>
-        signedIn(builder)
-          .overrideProvider(StorageConfig)
-          .useValue(storage)
-          .overrideProvider(AttachmentService)
-          .useClass(EchoingAttachmentService),
-      );
+      api = await startApi((builder) => builder.overrideProvider(StorageConfig).useValue(storage));
+      const dataSource = api.get(DataSource);
+      await emptyDatabase(dataSource);
+      const factory = new Factory(dataSource);
+      const { project, member } = await factory.projectWithMember();
+      call = as(api, member);
+      taskId = (await factory.task(project)).id;
     });
 
     afterAll(async () => {
@@ -332,58 +305,46 @@ describe('HTTP contract', () => {
     });
 
     function upload(): request.Test {
-      return request(api.getHttpServer())
-        .post(`/api/tasks/${taskId}/attachments`)
-        .set(apiVersion)
-        .set('Authorization', 'Bearer token')
+      return call('post', `/api/tasks/${taskId}/attachments`)
+        .field('metadata', '{"sheet":"S-04"}')
         .attach('file', drawing, {
           filename: 'креслення-прогону.dwg',
           contentType: 'image/vnd.dwg',
         });
     }
 
-    it('hands over the name of the file in UTF-8, its type and its size', async () => {
+    it('keeps the name of the file in UTF-8, its type, size and metadata', async () => {
       const response = await upload();
 
       expect(response.status).toBe(201);
       expect(response.body.data).toMatchObject({
         taskId,
         name: 'креслення-прогону.dwg',
-        metaData: { contentType: 'image/vnd.dwg', sizeBytes: drawing.byteLength },
-      });
-    });
-
-    it('stages the bytes of the file on disk for the use case and removes them afterwards', async () => {
-      const stagedBefore = await readdir(storage.stagingPath);
-
-      const response = await upload();
-
-      const stagedAfter = await readdir(storage.stagingPath);
-      expect(response.status).toBe(201);
-      expect(stagedBefore).toEqual([]);
-      expect(stagedAfter).toEqual([]);
-    });
-
-    it('answers only the fields the response serializer declares', async () => {
-      const response = await upload();
-
-      expect(response.body).toEqual({
-        data: {
-          id: '019b0000-0000-7000-8000-000000000301',
-          taskId,
-          name: 'креслення-прогону.dwg',
-          slug: 'drawing-dwg',
+        latestVersion: {
           version: 1,
-          metaData: { contentType: 'image/vnd.dwg', sizeBytes: drawing.byteLength },
-          downloadUrl: 'https://files.invalid/drawing',
-          uploadedBy: {
-            id: '019b0000-0000-7000-8000-000000000001',
-            email: 'olena.kovalenko@example.com',
-            fullName: 'Olena Kovalenko',
-          },
-          createdAt: '2026-12-03T10:00:00.000Z',
+          originalName: 'креслення-прогону.dwg',
+          contentType: 'image/vnd.dwg',
+          sizeBytes: drawing.byteLength,
+          metadata: { sheet: 'S-04' },
         },
       });
+    });
+
+    it('removes the staged copy of the file once the request is answered', async () => {
+      const response = await upload();
+
+      const staged = await readdir(storage.stagingPath);
+      expect(response.status).toBe(201);
+      expect(staged).toEqual([]);
+    });
+
+    it('rejects metadata that is not a JSON object', async () => {
+      const response = await call('post', `/api/tasks/${taskId}/attachments`)
+        .field('metadata', '["S-04"]')
+        .attach('file', drawing, 'drawing.dwg');
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.details).toMatchObject([{ field: 'metadata' }]);
     });
   });
 });

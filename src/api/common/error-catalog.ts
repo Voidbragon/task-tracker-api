@@ -48,6 +48,10 @@ export const errorCatalog: Readonly<Record<ErrorCode, ErrorDefinition>> = {
     description:
       'The attachment does not exist or belongs to a project the current user cannot see',
   },
+  [ErrorCode.AttachmentVersionNotFound]: {
+    status: HttpStatus.NOT_FOUND,
+    description: 'The attachment has no version with this number',
+  },
   [ErrorCode.CommentNotFound]: {
     status: HttpStatus.NOT_FOUND,
     description: 'The comment does not exist or belongs to a project the current user cannot see',
@@ -75,10 +79,6 @@ export const errorCatalog: Readonly<Record<ErrorCode, ErrorDefinition>> = {
   [ErrorCode.InternalError]: {
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     description: 'Unexpected server error',
-  },
-  [ErrorCode.NotImplemented]: {
-    status: HttpStatus.NOT_IMPLEMENTED,
-    description: 'The operation is declared in the contract but not implemented yet',
   },
   [ErrorCode.ServiceUnavailable]: {
     status: HttpStatus.SERVICE_UNAVAILABLE,

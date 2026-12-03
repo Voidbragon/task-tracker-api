@@ -10,9 +10,3 @@ export class ApplicationError extends Error {
     this.name = new.target.name;
   }
 }
-
-export class NotImplementedError extends ApplicationError {
-  constructor(operation: string) {
-    super(ErrorCode.NotImplemented, `${operation} is not implemented yet`);
-  }
-}

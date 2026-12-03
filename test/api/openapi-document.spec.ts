@@ -72,7 +72,10 @@ describe('OpenAPI document', () => {
       return !requiresBearer || !('401' in entry.operation.responses);
     });
 
-    expect(unprotected.map((entry) => entry.name)).toEqual(publicOperations);
+    expect(unprotected.map((entry) => entry.name)).toEqual([
+      'GET /api/health',
+      'POST /api/auth/demo-login',
+    ]);
   });
 
   it('describes every error answer with the shared error schema and an example per code', () => {

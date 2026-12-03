@@ -4,6 +4,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { ApplicationModule } from '../application/application.module.js';
 import { AppConfig } from '../config/app.config.js';
 import { StorageConfig } from '../config/storage.config.js';
+import { AuthController } from './auth/auth.controller.js';
 import { AttachmentsController } from './attachments/attachments.controller.js';
 import { CommentsController } from './comments/comments.controller.js';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
@@ -28,6 +29,7 @@ import { TasksController } from './tasks/tasks.controller.js';
   ],
   controllers: [
     HealthController,
+    AuthController,
     ProjectsController,
     ProjectMembersController,
     TasksController,

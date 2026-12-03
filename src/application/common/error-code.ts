@@ -9,6 +9,7 @@ export enum ErrorCode {
   ProjectMemberNotFound = 'PROJECT_MEMBER_NOT_FOUND',
   TaskNotFound = 'TASK_NOT_FOUND',
   AttachmentNotFound = 'ATTACHMENT_NOT_FOUND',
+  AttachmentVersionNotFound = 'ATTACHMENT_VERSION_NOT_FOUND',
   CommentNotFound = 'COMMENT_NOT_FOUND',
   ProjectKeyTaken = 'PROJECT_KEY_TAKEN',
   ProjectMemberExists = 'PROJECT_MEMBER_EXISTS',
@@ -16,6 +17,5 @@ export enum ErrorCode {
   FileTooLarge = 'FILE_TOO_LARGE',
   AssigneeNotProjectMember = 'ASSIGNEE_NOT_PROJECT_MEMBER',
   InternalError = 'INTERNAL_ERROR',
-  NotImplemented = 'NOT_IMPLEMENTED',
   ServiceUnavailable = 'SERVICE_UNAVAILABLE',
 }
