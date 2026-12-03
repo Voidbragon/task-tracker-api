@@ -1,7 +1,6 @@
 import { TaskAttachmentRepository } from '../../../../src/application/attachments/task-attachment.repository.js';
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
-import { TaskAttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/task-attachment-version.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { AttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/attachment-version.entity.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
@@ -34,11 +33,11 @@ describe('TypeOrmTaskAttachmentRepository', () => {
   });
 
   it('refuses an attachment of a task that does not exist', async () => {
-    const code = await errorCodeOf(
+    const constraint = await violatedConstraintOf(
       attachments.create({ taskId: '019b0000-0000-7000-8000-00000000ffff', name: 'a.pdf' }),
     );
 
-    expect(code).toBe(ErrorCode.TaskNotFound);
+    expect(constraint).toBe('task_attachments_task_id_foreign');
   });
 
   it('lists the attachments of one task, oldest first', async () => {
@@ -72,7 +71,7 @@ describe('TypeOrmTaskAttachmentRepository', () => {
 
     const deleted = await attachments.delete(attachment.id);
 
-    const versions = await persistence.dataSource.manager.countBy(TaskAttachmentVersionEntity, {
+    const versions = await persistence.dataSource.manager.countBy(AttachmentVersionEntity, {
       attachmentId: attachment.id,
     });
     expect(deleted).toBe(true);

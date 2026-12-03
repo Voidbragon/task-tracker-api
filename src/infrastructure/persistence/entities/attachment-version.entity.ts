@@ -26,26 +26,26 @@ class BigIntAsNumber implements ValueTransformer {
   }
 }
 
-@Entity({ name: 'task_attachment_versions' })
-@Unique('task_attachment_versions_attachment_id_version_unique', ['attachmentId', 'version'])
-@Unique('task_attachment_versions_storage_key_unique', ['storageKey'])
-@Check('task_attachment_versions_version_check', 'version > 0')
-@Check('task_attachment_versions_size_bytes_check', 'size_bytes > 0')
-@Check('task_attachment_versions_checksum_sha256_check', "checksum_sha256 ~ '^[0-9a-f]{64}$'")
-@Check('task_attachment_versions_metadata_check', "jsonb_typeof(metadata) = 'object'")
-@Index('task_attachment_versions_uploaded_by_id_index', ['uploadedById'])
-export class TaskAttachmentVersionEntity implements AttachmentVersion {
+@Entity({ name: 'attachment_versions' })
+@Unique('attachment_versions_attachment_id_version_unique', ['attachmentId', 'version'])
+@Unique('attachment_versions_storage_key_unique', ['storageKey'])
+@Check('attachment_versions_version_check', 'version > 0')
+@Check('attachment_versions_size_bytes_check', 'size_bytes > 0')
+@Check('attachment_versions_checksum_sha256_check', "checksum_sha256 ~ '^[0-9a-f]{64}$'")
+@Check('attachment_versions_metadata_check', "jsonb_typeof(metadata) = 'object'")
+@Index('attachment_versions_uploaded_by_id_index', ['uploadedById'])
+export class AttachmentVersionEntity implements AttachmentVersion {
   @PrimaryColumn({
     name: 'id',
     type: 'uuid',
     default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'task_attachment_versions_pkey',
+    primaryKeyConstraintName: 'attachment_versions_pkey',
   })
   id!: string;
 
   @Column({ name: 'attachment_id', type: 'uuid' })
   @ForeignKey(() => TaskAttachmentEntity, {
-    name: 'task_attachment_versions_attachment_id_foreign',
+    name: 'attachment_versions_attachment_id_foreign',
     onDelete: 'CASCADE',
   })
   attachmentId!: string;
@@ -73,7 +73,7 @@ export class TaskAttachmentVersionEntity implements AttachmentVersion {
 
   @Column({ name: 'uploaded_by_id', type: 'uuid', nullable: true })
   @ForeignKey(() => UserEntity, {
-    name: 'task_attachment_versions_uploaded_by_id_foreign',
+    name: 'attachment_versions_uploaded_by_id_foreign',
     onDelete: 'SET NULL',
   })
   uploadedById!: string | null;

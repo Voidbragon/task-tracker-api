@@ -2,9 +2,8 @@ import {
   AttachmentVersionRepository,
   type NewAttachmentVersion,
 } from '../../../../src/application/attachments/attachment-version.repository.js';
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
 import type { TaskAttachmentEntity } from '../../../../src/infrastructure/persistence/entities/task-attachment.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
@@ -75,11 +74,11 @@ describe('TypeOrmAttachmentVersionRepository', () => {
   });
 
   it('refuses a version of an attachment that does not exist', async () => {
-    const code = await errorCodeOf(
+    const constraint = await violatedConstraintOf(
       versions.addNext(upload({ id: '019b0000-0000-7000-8000-00000000ffff' })),
     );
 
-    expect(code).toBe(ErrorCode.AttachmentNotFound);
+    expect(constraint).toBe('attachment_versions_attachment_id_foreign');
   });
 
   it('lists the versions of an attachment, newest first', async () => {

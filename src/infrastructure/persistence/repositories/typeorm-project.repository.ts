@@ -1,7 +1,7 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import { ApplicationError } from '../../../application/common/application-error.js';
-import { ErrorCode } from '../../../application/common/error-code.js';
 import {
   pageOffset,
   toPage,
@@ -14,27 +14,18 @@ import {
   type ProjectChanges,
 } from '../../../application/projects/project.repository.js';
 import type { Project } from '../../../domain/projects/project.js';
-import { withConstraintErrors, type ConstraintErrors } from '../constraint-errors.js';
-import { hasChanges } from '../has-changes.js';
 import { ProjectMemberEntity } from '../entities/project-member.entity.js';
 import { ProjectEntity } from '../entities/project.entity.js';
-import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
+import { hasChanges } from '../has-changes.js';
 
 @Injectable()
 export class TypeOrmProjectRepository extends ProjectRepository {
-  private readonly constraintErrors: ConstraintErrors = new Map([
-    [
-      'projects_key_unique',
-      () => new ApplicationError(ErrorCode.ProjectKeyTaken, 'The project key is already in use'),
-    ],
-  ]);
-
-  constructor(private readonly unitOfWork: TypeOrmUnitOfWork) {
+  constructor(private readonly transactions: TransactionHost<TransactionalAdapterTypeOrm>) {
     super();
   }
 
   private get projects(): Repository<ProjectEntity> {
-    return this.unitOfWork.manager.getRepository(ProjectEntity);
+    return this.transactions.tx.getRepository(ProjectEntity);
   }
 
   findById(id: string): Promise<Project | null> {
@@ -59,9 +50,7 @@ export class TypeOrmProjectRepository extends ProjectRepository {
   }
 
   create(project: NewProject): Promise<Project> {
-    return withConstraintErrors(this.constraintErrors, () =>
-      this.projects.save(this.projects.create(project)),
-    );
+    return this.projects.save(project);
   }
 
   async update(id: string, changes: ProjectChanges): Promise<Project | null> {

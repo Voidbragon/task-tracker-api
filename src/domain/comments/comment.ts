@@ -1,4 +1,4 @@
-export interface TaskComment {
+export interface Comment {
   readonly id: string;
   readonly taskId: string;
   readonly authorId: string | null;

@@ -138,24 +138,26 @@ layer imports.
   direction (`.oxlintrc.json`), so the table above is checked on every run of `script/check`.
 - **Contracts.** A service or a repository contract is an abstract class. It is the type the
   consumer depends on and the injection token at once, so no string tokens are needed.
-- **Use cases.** Each service contract is bound in `application.module.ts` to its
-  `Default*Service` implementation. Membership and role checks live in `ProjectAccess`; a
+- **Use cases.** Each service contract `Abstract*Service` is bound in `application.module.ts`
+  to its implementation `*Service`; controllers depend on the contract only. Membership and role checks live in `ProjectAccess`; a
   project, task, attachment or comment the user cannot see answers `404`, not `403`, so its
   existence does not leak. Controllers only validate, call the contract and wrap the result.
 - **Persistence model.** TypeORM entities live in the infrastructure layer and implement the
   domain interfaces, so the compiler keeps the two in step and the domain stays free of
   decorators. An entity declares its whole table: columns, keys, constraints and indexes.
 - **Transactions.** The application layer owns the boundary through the `UnitOfWork` port:
-  repository calls made inside `unitOfWork.run(...)` commit or roll back together. The TypeORM
-  implementation keeps the transaction in `AsyncLocalStorage`, and every repository takes its
-  entity manager from there, so a repository method has no transaction parameter.
-- **Constraint errors.** A repository translates the constraint violations it expects
-  (a taken project key, an assignee outside the project) into application errors with a
-  stable code, so for these rules the database is where concurrent requests cannot both pass.
+  repository calls made inside `unitOfWork.run(...)` commit or roll back together. The
+  implementation delegates to `@nestjs-cls/transactional` with its TypeORM adapter; every
+  repository takes its entity manager from `TransactionHost.tx`, so a repository method has no
+  transaction parameter and a create is a plain `save(payload)`.
+- **Constraint errors.** Repositories let the database refuse what it guards (a taken project
+  key, an assignee outside the project), so concurrent requests cannot both pass. The global
+  `ConstraintErrorsInterceptor` maps the violated constraint name to an application error with
+  a stable code; the exception filter turns it into the HTTP answer.
 - **Rules the schema cannot hold.** "A project keeps at least one owner" spans rows, so it is
   a use-case check inside a unit of work that first calls `ProjectRepository.findByIdForUpdate`:
   the row lock makes membership changes of one project run one at a time.
-- **Authentication.** JWT Bearer, HS256, signed and verified with `node:crypto`.
+- **Authentication.** JWT Bearer, HS256 only, signed and verified by `@nestjs/jwt`.
   `BearerAuthGuard` hands the token to the `Authenticator` port; `JwtAuthenticator` checks the
   signature and the expiry and that the user still exists. Users have no passwords in this
   task, so tokens come from the demo sign-in, which a deployment turns off.
@@ -165,10 +167,12 @@ layer imports.
   The row is written after the file; if it fails, the file is removed. Deleting an
   attachment, a task or a project removes the files of all their versions. The staged file is
   removed when the request ends, whatever its outcome.
-- **Responses.** A controller returns what the service gave it; `ResponseSerializerInterceptor`
-  turns it into the serializer class named in `@ApiData` / `@ApiPage` and drops every field
-  the serializer does not expose. The same class is the response schema in OpenAPI, so the
-  documented shape and the sent one cannot differ. Request DTOs describe and clean the input.
+- **Responses.** A controller returns what the service gave it, a DTO or a `Page`.
+  `@Serialize(Serializer)` / `@SerializePage(Serializer)` name the response class;
+  `ResponseSerializerInterceptor` wraps the result in `{ data }` or `{ data, meta }`, turns it
+  into that class and drops every field the class does not expose. The same class is the
+  response schema in OpenAPI, so the documented shape and the sent one cannot differ.
+  Request DTOs describe and clean the input.
 - **API surface.** A success is `{ data }` or `{ data, meta }`, a failure is
   `{ error: { code, message, details } }`. `error-catalog.ts` maps every error code to its
   HTTP status and to the description shown in Swagger.
@@ -183,10 +187,10 @@ erDiagram
   project_members |o--o{ tasks : "is assigned"
   users |o--o{ tasks : created
   tasks ||--o{ task_attachments : carries
-  task_attachments ||--|{ task_attachment_versions : "has versions"
-  tasks ||--o{ task_comments : "is discussed in"
-  users |o--o{ task_attachment_versions : uploaded
-  users |o--o{ task_comments : wrote
+  task_attachments ||--|{ attachment_versions : "has versions"
+  tasks ||--o{ comments : "is discussed in"
+  users |o--o{ attachment_versions : uploaded
+  users |o--o{ comments : wrote
 ```
 
 - **Keys.** UUIDv7 generated by PostgreSQL 18 (`uuidv7()`): safe to expose in URLs and
@@ -199,7 +203,7 @@ erDiagram
   attachments and comments of a project). Author columns (`created_by_id`, `author_id`,
   `uploaded_by_id`) are set to null, so history survives a deleted account.
 - **Attachments.** A document and its revisions: `task_attachments` is the document of a task,
-  `task_attachment_versions` holds one immutable row per upload, numbered from 1 and unique as
+  `attachment_versions` holds one immutable row per upload, numbered from 1 and unique as
   `(attachment_id, version)`. Properties every file has are typed columns with checks:
   `original_name`, `content_type`, `size_bytes bigint > 0`, `checksum_sha256` (64 hex digits),
   `storage_key` (unique). Properties that differ between files (sheet, revision, scale) go to

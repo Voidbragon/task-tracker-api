@@ -20,19 +20,19 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { AbstractAttachmentService } from '../../application/attachments/abstract-attachment.service.js';
 import type {
   AttachmentDto,
   AttachmentVersionDto,
   UploadedFileData,
 } from '../../application/attachments/attachment.dto.js';
-import { AttachmentService } from '../../application/attachments/attachment.service.js';
 import type { Actor } from '../../application/common/actor.js';
 import { ErrorCode } from '../../application/common/error-code.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
 import { ApiVersionHeader } from '../common/api-version.js';
-import { DataResponse } from '../common/envelope.js';
-import { ApiData, ApiErrors } from '../common/openapi.js';
+import { ApiErrors } from '../common/openapi.js';
+import { Serialize } from '../common/serialize.decorator.js';
 import { AttachmentFilePipe } from './attachment-file.pipe.js';
 import { AttachmentUploadInterceptor } from './attachment-upload.interceptor.js';
 import {
@@ -49,7 +49,7 @@ import { AttachmentSerializer, AttachmentVersionSerializer } from './attachment.
 @ApiVersionHeader()
 @Controller()
 export class AttachmentsController {
-  constructor(private readonly attachments: AttachmentService) {}
+  constructor(private readonly attachments: AbstractAttachmentService) {}
 
   @Get('tasks/:taskId/attachments')
   @ApiOperation({
@@ -57,14 +57,13 @@ export class AttachmentsController {
     description:
       'Each attachment comes with its newest version. Sorted by the first upload, oldest first.',
   })
-  @ApiData(AttachmentSerializer, { isArray: true, description: 'All attachments of the task' })
+  @Serialize(AttachmentSerializer, { isArray: true, description: 'All attachments of the task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async listAttachments(
     @CurrentActor() actor: Actor,
     @Param() params: TaskAttachmentsParams,
-  ): Promise<DataResponse<AttachmentDto[]>> {
-    const attachments = await this.attachments.list(actor, params.taskId);
-    return new DataResponse(attachments);
+  ): Promise<AttachmentDto[]> {
+    return this.attachments.list(actor, params.taskId);
   }
 
   @Post('tasks/:taskId/attachments')
@@ -76,7 +75,10 @@ export class AttachmentsController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: UploadAttachmentRequest })
-  @ApiData(AttachmentSerializer, { status: HttpStatus.CREATED, description: 'The new attachment' })
+  @Serialize(AttachmentSerializer, {
+    status: HttpStatus.CREATED,
+    description: 'The new attachment',
+  })
   @ApiErrors(
     ErrorCode.BadRequest,
     ErrorCode.ValidationFailed,
@@ -88,13 +90,8 @@ export class AttachmentsController {
     @Param() params: TaskAttachmentsParams,
     @UploadedFile(AttachmentFilePipe) file: Express.Multer.File,
     @Body() body: UploadAttachmentFields,
-  ): Promise<DataResponse<AttachmentDto>> {
-    const attachment = await this.attachments.upload(
-      actor,
-      params.taskId,
-      this.uploaded(file, body),
-    );
-    return new DataResponse(attachment);
+  ): Promise<AttachmentDto> {
+    return this.attachments.upload(actor, params.taskId, this.uploaded(file, body));
   }
 
   @Get('attachments/:attachmentId/versions')
@@ -102,14 +99,13 @@ export class AttachmentsController {
     summary: 'List the versions of an attachment',
     description: 'Newest version first.',
   })
-  @ApiData(AttachmentVersionSerializer, { isArray: true, description: 'Every version' })
+  @Serialize(AttachmentVersionSerializer, { isArray: true, description: 'Every version' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.AttachmentNotFound)
   async listVersions(
     @CurrentActor() actor: Actor,
     @Param() params: AttachmentParams,
-  ): Promise<DataResponse<AttachmentVersionDto[]>> {
-    const versions = await this.attachments.listVersions(actor, params.attachmentId);
-    return new DataResponse(versions);
+  ): Promise<AttachmentVersionDto[]> {
+    return this.attachments.listVersions(actor, params.attachmentId);
   }
 
   @Post('attachments/:attachmentId/versions')
@@ -121,7 +117,7 @@ export class AttachmentsController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: UploadAttachmentRequest })
-  @ApiData(AttachmentVersionSerializer, {
+  @Serialize(AttachmentVersionSerializer, {
     status: HttpStatus.CREATED,
     description: 'The new version',
   })
@@ -136,13 +132,8 @@ export class AttachmentsController {
     @Param() params: AttachmentParams,
     @UploadedFile(AttachmentFilePipe) file: Express.Multer.File,
     @Body() body: UploadAttachmentFields,
-  ): Promise<DataResponse<AttachmentVersionDto>> {
-    const version = await this.attachments.uploadVersion(
-      actor,
-      params.attachmentId,
-      this.uploaded(file, body),
-    );
-    return new DataResponse(version);
+  ): Promise<AttachmentVersionDto> {
+    return this.attachments.uploadVersion(actor, params.attachmentId, this.uploaded(file, body));
   }
 
   @Get('attachments/:attachmentId/versions/:version/content')

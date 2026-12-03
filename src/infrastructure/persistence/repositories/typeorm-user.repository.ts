@@ -1,18 +1,19 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import { In, type Repository } from 'typeorm';
 import { UserRepository } from '../../../application/users/user.repository.js';
 import type { User } from '../../../domain/users/user.js';
 import { UserEntity } from '../entities/user.entity.js';
-import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
 
 @Injectable()
 export class TypeOrmUserRepository extends UserRepository {
-  constructor(private readonly unitOfWork: TypeOrmUnitOfWork) {
+  constructor(private readonly transactions: TransactionHost<TransactionalAdapterTypeOrm>) {
     super();
   }
 
   private get users(): Repository<UserEntity> {
-    return this.unitOfWork.manager.getRepository(UserEntity);
+    return this.transactions.tx.getRepository(UserEntity);
   }
 
   findById(id: string): Promise<User | null> {

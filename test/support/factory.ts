@@ -1,11 +1,11 @@
 import type { DataSource } from 'typeorm';
 import { ProjectRole } from '../../src/domain/projects/project-role.js';
 import { TaskStatus } from '../../src/domain/tasks/task-status.js';
+import { AttachmentVersionEntity } from '../../src/infrastructure/persistence/entities/attachment-version.entity.js';
+import { CommentEntity } from '../../src/infrastructure/persistence/entities/comment.entity.js';
 import { ProjectMemberEntity } from '../../src/infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskAttachmentVersionEntity } from '../../src/infrastructure/persistence/entities/task-attachment-version.entity.js';
 import { TaskAttachmentEntity } from '../../src/infrastructure/persistence/entities/task-attachment.entity.js';
-import { TaskCommentEntity } from '../../src/infrastructure/persistence/entities/task-comment.entity.js';
 import { TaskEntity } from '../../src/infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '../../src/infrastructure/persistence/entities/user.entity.js';
 
@@ -73,12 +73,9 @@ export class Factory {
     );
   }
 
-  comment(
-    task: TaskEntity,
-    overrides: Partial<TaskCommentEntity> = {},
-  ): Promise<TaskCommentEntity> {
+  comment(task: TaskEntity, overrides: Partial<CommentEntity> = {}): Promise<CommentEntity> {
     return this.dataSource.manager.save(
-      this.dataSource.manager.create(TaskCommentEntity, {
+      this.dataSource.manager.create(CommentEntity, {
         taskId: task.id,
         authorId: null,
         body: `Comment ${this.next()}`,
@@ -102,11 +99,11 @@ export class Factory {
 
   version(
     attachment: TaskAttachmentEntity,
-    overrides: Partial<TaskAttachmentVersionEntity> = {},
-  ): Promise<TaskAttachmentVersionEntity> {
+    overrides: Partial<AttachmentVersionEntity> = {},
+  ): Promise<AttachmentVersionEntity> {
     const number = this.next();
     return this.dataSource.manager.save(
-      this.dataSource.manager.create(TaskAttachmentVersionEntity, {
+      this.dataSource.manager.create(AttachmentVersionEntity, {
         attachmentId: attachment.id,
         version: 1,
         originalName: attachment.name,

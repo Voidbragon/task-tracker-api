@@ -158,7 +158,7 @@ export const demoData = {
       uploadedById: users.iryna,
     },
   ],
-  taskComments: [
+  comments: [
     {
       id: '019b0000-0000-7000-8000-000000000401',
       taskId: tasks.loadCalculation,

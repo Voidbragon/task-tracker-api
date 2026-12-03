@@ -1,5 +1,5 @@
-import type { Task } from '../../domain/tasks/task.js';
 import type { TaskStatus } from '../../domain/tasks/task-status.js';
+import type { Task } from '../../domain/tasks/task.js';
 import type { Page, PageRequest } from '../common/pagination.js';
 
 export interface TaskSearch {

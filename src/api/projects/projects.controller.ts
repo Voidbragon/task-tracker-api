@@ -13,13 +13,14 @@ import {
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '../../application/common/actor.js';
 import { ErrorCode } from '../../application/common/error-code.js';
+import type { Page } from '../../application/common/pagination.js';
+import { AbstractProjectService } from '../../application/projects/abstract-project.service.js';
 import type { ProjectDto } from '../../application/projects/project.dto.js';
-import { ProjectService } from '../../application/projects/project.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
 import { ApiVersionHeader } from '../common/api-version.js';
-import { DataResponse, PageResponse } from '../common/envelope.js';
-import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
+import { ApiErrors } from '../common/openapi.js';
+import { Serialize, SerializePage } from '../common/serialize.decorator.js';
 import {
   CreateProjectRequest,
   ProjectListQuery,
@@ -33,21 +34,20 @@ import { ProjectSerializer } from './project.serializer.js';
 @ApiVersionHeader()
 @Controller('projects')
 export class ProjectsController {
-  constructor(private readonly projects: ProjectService) {}
+  constructor(private readonly projects: AbstractProjectService) {}
 
   @Get()
   @ApiOperation({
     summary: 'List the projects of the current user',
     description: 'Returns the projects the current user is a member of, sorted by name.',
   })
-  @ApiPage(ProjectSerializer, 'A page of projects')
+  @SerializePage(ProjectSerializer, 'A page of projects')
   @ApiErrors(ErrorCode.ValidationFailed)
   async listProjects(
     @CurrentActor() actor: Actor,
     @Query() query: ProjectListQuery,
-  ): Promise<PageResponse<ProjectDto>> {
-    const page = await this.projects.list(actor, query);
-    return PageResponse.from(page);
+  ): Promise<Page<ProjectDto>> {
+    return this.projects.list(actor, query);
   }
 
   @Post()
@@ -55,14 +55,13 @@ export class ProjectsController {
     summary: 'Create a project',
     description: 'The current user becomes the first owner of the new project.',
   })
-  @ApiData(ProjectSerializer, { status: HttpStatus.CREATED, description: 'The created project' })
+  @Serialize(ProjectSerializer, { status: HttpStatus.CREATED, description: 'The created project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectKeyTaken)
   async createProject(
     @CurrentActor() actor: Actor,
     @Body() body: CreateProjectRequest,
-  ): Promise<DataResponse<ProjectDto>> {
-    const project = await this.projects.create(actor, body);
-    return new DataResponse(project);
+  ): Promise<ProjectDto> {
+    return this.projects.create(actor, body);
   }
 
   @Get(':projectId')
@@ -70,14 +69,13 @@ export class ProjectsController {
     summary: 'Get a project',
     description: 'Any member of the project may read it.',
   })
-  @ApiData(ProjectSerializer, { description: 'The project' })
+  @Serialize(ProjectSerializer, { description: 'The project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async getProject(
     @CurrentActor() actor: Actor,
     @Param() params: ProjectParams,
-  ): Promise<DataResponse<ProjectDto>> {
-    const project = await this.projects.get(actor, params.projectId);
-    return new DataResponse(project);
+  ): Promise<ProjectDto> {
+    return this.projects.get(actor, params.projectId);
   }
 
   @Patch(':projectId')
@@ -85,15 +83,14 @@ export class ProjectsController {
     summary: 'Update a project',
     description: 'Partial update: only the fields present in the body change. Owners only.',
   })
-  @ApiData(ProjectSerializer, { description: 'The updated project' })
+  @Serialize(ProjectSerializer, { description: 'The updated project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.Forbidden, ErrorCode.ProjectNotFound)
   async updateProject(
     @CurrentActor() actor: Actor,
     @Param() params: ProjectParams,
     @Body() body: UpdateProjectRequest,
-  ): Promise<DataResponse<ProjectDto>> {
-    const project = await this.projects.update(actor, params.projectId, body);
-    return new DataResponse(project);
+  ): Promise<ProjectDto> {
+    return this.projects.update(actor, params.projectId, body);
   }
 
   @Delete(':projectId')

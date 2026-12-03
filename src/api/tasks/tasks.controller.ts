@@ -13,13 +13,14 @@ import {
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '../../application/common/actor.js';
 import { ErrorCode } from '../../application/common/error-code.js';
+import type { Page } from '../../application/common/pagination.js';
+import { AbstractTaskService } from '../../application/tasks/abstract-task.service.js';
 import type { TaskDto } from '../../application/tasks/task.dto.js';
-import { TaskService } from '../../application/tasks/task.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
 import { ApiVersionHeader } from '../common/api-version.js';
-import { DataResponse, PageResponse } from '../common/envelope.js';
-import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
+import { ApiErrors } from '../common/openapi.js';
+import { Serialize, SerializePage } from '../common/serialize.decorator.js';
 import {
   CreateTaskRequest,
   ProjectTasksParams,
@@ -34,7 +35,7 @@ import { TaskSerializer } from './task.serializer.js';
 @ApiVersionHeader()
 @Controller()
 export class TasksController {
-  constructor(private readonly tasks: TaskService) {}
+  constructor(private readonly tasks: AbstractTaskService) {}
 
   @Get('projects/:projectId/tasks')
   @ApiOperation({
@@ -42,15 +43,14 @@ export class TasksController {
     description:
       'Sorted by deadline, earliest first; tasks without a deadline come last. Filters combine with AND.',
   })
-  @ApiPage(TaskSerializer, 'A page of tasks')
+  @SerializePage(TaskSerializer, 'A page of tasks')
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async listTasks(
     @CurrentActor() actor: Actor,
     @Param() params: ProjectTasksParams,
     @Query() query: TaskListQuery,
-  ): Promise<PageResponse<TaskDto>> {
-    const page = await this.tasks.list(actor, params.projectId, query);
-    return PageResponse.from(page);
+  ): Promise<Page<TaskDto>> {
+    return this.tasks.list(actor, params.projectId, query);
   }
 
   @Post('projects/:projectId/tasks')
@@ -59,7 +59,7 @@ export class TasksController {
     description:
       'Any project member may create a task. It starts in the `todo` status; the current user is recorded as creator.',
   })
-  @ApiData(TaskSerializer, { status: HttpStatus.CREATED, description: 'The created task' })
+  @Serialize(TaskSerializer, { status: HttpStatus.CREATED, description: 'The created task' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.ProjectNotFound,
@@ -69,9 +69,8 @@ export class TasksController {
     @CurrentActor() actor: Actor,
     @Param() params: ProjectTasksParams,
     @Body() body: CreateTaskRequest,
-  ): Promise<DataResponse<TaskDto>> {
-    const task = await this.tasks.create(actor, params.projectId, body);
-    return new DataResponse(task);
+  ): Promise<TaskDto> {
+    return this.tasks.create(actor, params.projectId, body);
   }
 
   @Get('tasks/:taskId')
@@ -79,14 +78,10 @@ export class TasksController {
     summary: 'Get a task',
     description: 'Any member of the project the task belongs to may read it.',
   })
-  @ApiData(TaskSerializer, { description: 'The task' })
+  @Serialize(TaskSerializer, { description: 'The task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
-  async getTask(
-    @CurrentActor() actor: Actor,
-    @Param() params: TaskParams,
-  ): Promise<DataResponse<TaskDto>> {
-    const task = await this.tasks.get(actor, params.taskId);
-    return new DataResponse(task);
+  async getTask(@CurrentActor() actor: Actor, @Param() params: TaskParams): Promise<TaskDto> {
+    return this.tasks.get(actor, params.taskId);
   }
 
   @Patch('tasks/:taskId')
@@ -95,15 +90,14 @@ export class TasksController {
     description:
       'Partial update: only the fields present in the body change. Use it to move a task between statuses, reassign it or change its deadline. Any project member may update a task.',
   })
-  @ApiData(TaskSerializer, { description: 'The updated task' })
+  @Serialize(TaskSerializer, { description: 'The updated task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound, ErrorCode.AssigneeNotProjectMember)
   async updateTask(
     @CurrentActor() actor: Actor,
     @Param() params: TaskParams,
     @Body() body: UpdateTaskRequest,
-  ): Promise<DataResponse<TaskDto>> {
-    const task = await this.tasks.update(actor, params.taskId, body);
-    return new DataResponse(task);
+  ): Promise<TaskDto> {
+    return this.tasks.update(actor, params.taskId, body);
   }
 
   @Delete('tasks/:taskId')

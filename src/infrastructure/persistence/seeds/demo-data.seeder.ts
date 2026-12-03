@@ -3,11 +3,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DataSource, EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
+import { AttachmentVersionEntity } from '../entities/attachment-version.entity.js';
+import { CommentEntity } from '../entities/comment.entity.js';
 import { ProjectMemberEntity } from '../entities/project-member.entity.js';
 import { ProjectEntity } from '../entities/project.entity.js';
-import { TaskAttachmentVersionEntity } from '../entities/task-attachment-version.entity.js';
 import { TaskAttachmentEntity } from '../entities/task-attachment.entity.js';
-import { TaskCommentEntity } from '../entities/task-comment.entity.js';
 import { TaskEntity } from '../entities/task.entity.js';
 import { UserEntity } from '../entities/user.entity.js';
 import { demoData } from './demo-data.js';
@@ -33,8 +33,8 @@ export class DemoDataSeeder {
       await this.insertMissing(manager, ProjectMemberEntity, demoData.projectMembers);
       await this.insertMissing(manager, TaskEntity, demoData.tasks);
       await this.insertMissing(manager, TaskAttachmentEntity, demoData.taskAttachments);
-      await this.insertMissing(manager, TaskAttachmentVersionEntity, versions);
-      await this.insertMissing(manager, TaskCommentEntity, demoData.taskComments);
+      await this.insertMissing(manager, AttachmentVersionEntity, versions);
+      await this.insertMissing(manager, CommentEntity, demoData.comments);
     });
   }
 

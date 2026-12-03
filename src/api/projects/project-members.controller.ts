@@ -12,13 +12,13 @@ import {
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '../../application/common/actor.js';
 import { ErrorCode } from '../../application/common/error-code.js';
+import { AbstractProjectMemberService } from '../../application/projects/abstract-project-member.service.js';
 import type { ProjectMemberDto } from '../../application/projects/project-member.dto.js';
-import { ProjectMemberService } from '../../application/projects/project-member.service.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
 import { ApiVersionHeader } from '../common/api-version.js';
-import { DataResponse } from '../common/envelope.js';
-import { ApiData, ApiErrors } from '../common/openapi.js';
+import { ApiErrors } from '../common/openapi.js';
+import { Serialize } from '../common/serialize.decorator.js';
 import {
   AddProjectMemberRequest,
   ChangeProjectMemberRoleRequest,
@@ -32,21 +32,20 @@ import { ProjectMemberSerializer } from './project-member.serializer.js';
 @ApiVersionHeader()
 @Controller('projects/:projectId/members')
 export class ProjectMembersController {
-  constructor(private readonly members: ProjectMemberService) {}
+  constructor(private readonly members: AbstractProjectMemberService) {}
 
   @Get()
   @ApiOperation({
     summary: 'List the members of a project',
     description: 'Use it to fill an assignee picker. Sorted by the date the member joined.',
   })
-  @ApiData(ProjectMemberSerializer, { isArray: true, description: 'All members of the project' })
+  @Serialize(ProjectMemberSerializer, { isArray: true, description: 'All members of the project' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
   async listProjectMembers(
     @CurrentActor() actor: Actor,
     @Param() params: ProjectMembersParams,
-  ): Promise<DataResponse<ProjectMemberDto[]>> {
-    const members = await this.members.list(actor, params.projectId);
-    return new DataResponse(members);
+  ): Promise<ProjectMemberDto[]> {
+    return this.members.list(actor, params.projectId);
   }
 
   @Post()
@@ -54,7 +53,7 @@ export class ProjectMembersController {
     summary: 'Add a user to a project',
     description: 'Finds the user by email. Owners only.',
   })
-  @ApiData(ProjectMemberSerializer, { status: HttpStatus.CREATED, description: 'The new member' })
+  @Serialize(ProjectMemberSerializer, { status: HttpStatus.CREATED, description: 'The new member' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.Forbidden,
@@ -66,14 +65,13 @@ export class ProjectMembersController {
     @CurrentActor() actor: Actor,
     @Param() params: ProjectMembersParams,
     @Body() body: AddProjectMemberRequest,
-  ): Promise<DataResponse<ProjectMemberDto>> {
-    const member = await this.members.add(actor, params.projectId, body);
-    return new DataResponse(member);
+  ): Promise<ProjectMemberDto> {
+    return this.members.add(actor, params.projectId, body);
   }
 
   @Patch(':userId')
   @ApiOperation({ summary: 'Change the role of a project member', description: 'Owners only.' })
-  @ApiData(ProjectMemberSerializer, { description: 'The member with the new role' })
+  @Serialize(ProjectMemberSerializer, { description: 'The member with the new role' })
   @ApiErrors(
     ErrorCode.ValidationFailed,
     ErrorCode.Forbidden,
@@ -85,9 +83,8 @@ export class ProjectMembersController {
     @CurrentActor() actor: Actor,
     @Param() params: ProjectMemberParams,
     @Body() body: ChangeProjectMemberRoleRequest,
-  ): Promise<DataResponse<ProjectMemberDto>> {
-    const member = await this.members.changeRole(actor, params.projectId, params.userId, body);
-    return new DataResponse(member);
+  ): Promise<ProjectMemberDto> {
+    return this.members.changeRole(actor, params.projectId, params.userId, body);
   }
 
   @Delete(':userId')

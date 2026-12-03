@@ -1,8 +1,7 @@
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
 import { ProjectMemberRepository } from '../../../../src/application/projects/project-member.repository.js';
 import { ProjectRole } from '../../../../src/domain/projects/project-role.js';
 import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
@@ -48,19 +47,19 @@ describe('TypeOrmProjectMemberRepository', () => {
       const user = await factory.user();
       await factory.member(project, user, ProjectRole.Owner);
 
-      const code = await errorCodeOf(
+      const constraint = await violatedConstraintOf(
         members.add({ projectId: project.id, userId: user.id, role: ProjectRole.Member }),
       );
 
       const existing = await members.find(project.id, user.id);
-      expect(code).toBe(ErrorCode.ProjectMemberExists);
+      expect(constraint).toBe('project_members_pkey');
       expect(existing?.role).toBe(ProjectRole.Owner);
     });
 
     it('refuses a user who does not exist', async () => {
       const project = await factory.project();
 
-      const code = await errorCodeOf(
+      const constraint = await violatedConstraintOf(
         members.add({
           projectId: project.id,
           userId: '019b0000-0000-7000-8000-00000000ffff',
@@ -68,7 +67,7 @@ describe('TypeOrmProjectMemberRepository', () => {
         }),
       );
 
-      expect(code).toBe(ErrorCode.UserNotFound);
+      expect(constraint).toBe('project_members_user_id_foreign');
     });
   });
 

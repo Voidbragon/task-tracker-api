@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { Page } from '../../application/common/pagination.js';
 
 export class PageMeta {
   @ApiProperty({ type: 'integer', example: 1, description: 'Current page, starting at 1' })
@@ -27,8 +26,4 @@ export class PageResponse<T> {
     readonly data: T[],
     readonly meta: PageMeta,
   ) {}
-
-  static from<T>(page: Page<T>): PageResponse<T> {
-    return new PageResponse(page.items, new PageMeta(page.page, page.perPage, page.total));
-  }
 }

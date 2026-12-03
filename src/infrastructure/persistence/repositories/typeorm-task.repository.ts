@@ -1,7 +1,7 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import { LessThan, type FindOptionsWhere, type Repository } from 'typeorm';
-import { ApplicationError } from '../../../application/common/application-error.js';
-import { ErrorCode } from '../../../application/common/error-code.js';
 import {
   pageOffset,
   toPage,
@@ -15,34 +15,17 @@ import {
   type TaskSearch,
 } from '../../../application/tasks/task.repository.js';
 import type { Task } from '../../../domain/tasks/task.js';
-import { withConstraintErrors, type ConstraintErrors } from '../constraint-errors.js';
-import { hasChanges } from '../has-changes.js';
 import { TaskEntity } from '../entities/task.entity.js';
-import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
+import { hasChanges } from '../has-changes.js';
 
 @Injectable()
 export class TypeOrmTaskRepository extends TaskRepository {
-  private readonly constraintErrors: ConstraintErrors = new Map([
-    [
-      'tasks_project_id_foreign',
-      () => new ApplicationError(ErrorCode.ProjectNotFound, 'The project does not exist'),
-    ],
-    [
-      'tasks_project_id_assignee_id_foreign',
-      () =>
-        new ApplicationError(
-          ErrorCode.AssigneeNotProjectMember,
-          'The assignee is not a member of the project',
-        ),
-    ],
-  ]);
-
-  constructor(private readonly unitOfWork: TypeOrmUnitOfWork) {
+  constructor(private readonly transactions: TransactionHost<TransactionalAdapterTypeOrm>) {
     super();
   }
 
   private get tasks(): Repository<TaskEntity> {
-    return this.unitOfWork.manager.getRepository(TaskEntity);
+    return this.transactions.tx.getRepository(TaskEntity);
   }
 
   findById(id: string): Promise<Task | null> {
@@ -70,19 +53,15 @@ export class TypeOrmTaskRepository extends TaskRepository {
   }
 
   create(task: NewTask): Promise<Task> {
-    return withConstraintErrors(this.constraintErrors, () =>
-      this.tasks.save(this.tasks.create(task)),
-    );
+    return this.tasks.save(task);
   }
 
-  update(id: string, changes: TaskChanges): Promise<Task | null> {
-    return withConstraintErrors(this.constraintErrors, async () => {
-      if (hasChanges(changes)) {
-        await this.tasks.update({ id }, changes);
-      }
-      const task = await this.tasks.findOneBy({ id });
-      return task;
-    });
+  async update(id: string, changes: TaskChanges): Promise<Task | null> {
+    if (hasChanges(changes)) {
+      await this.tasks.update({ id }, changes);
+    }
+    const task = await this.tasks.findOneBy({ id });
+    return task;
   }
 
   async delete(id: string): Promise<boolean> {

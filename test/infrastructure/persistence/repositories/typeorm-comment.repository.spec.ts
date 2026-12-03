@@ -1,18 +1,17 @@
-import { TaskCommentRepository } from '../../../../src/application/comments/task-comment.repository.js';
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
+import { CommentRepository } from '../../../../src/application/comments/comment.repository.js';
 import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
-describe('TypeOrmTaskCommentRepository', () => {
+describe('TypeOrmCommentRepository', () => {
   let persistence: Persistence;
-  let comments: TaskCommentRepository;
+  let comments: CommentRepository;
   let factory: Factory;
 
   beforeAll(async () => {
     persistence = await startPersistence();
-    comments = persistence.module.get(TaskCommentRepository);
+    comments = persistence.module.get(CommentRepository);
     factory = new Factory(persistence.dataSource);
   });
 
@@ -42,7 +41,7 @@ describe('TypeOrmTaskCommentRepository', () => {
   });
 
   it('refuses a comment on a task that does not exist', async () => {
-    const code = await errorCodeOf(
+    const constraint = await violatedConstraintOf(
       comments.create({
         taskId: '019b0000-0000-7000-8000-00000000ffff',
         authorId: null,
@@ -50,7 +49,7 @@ describe('TypeOrmTaskCommentRepository', () => {
       }),
     );
 
-    expect(code).toBe(ErrorCode.TaskNotFound);
+    expect(constraint).toBe('comments_task_id_foreign');
   });
 
   it('replaces the body of a comment', async () => {

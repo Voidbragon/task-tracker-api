@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TaskAttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/task-attachment-version.entity.js';
+import { AttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/attachment-version.entity.js';
+import { CommentEntity } from '../../../../src/infrastructure/persistence/entities/comment.entity.js';
 import { ProjectEntity } from '../../../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskCommentEntity } from '../../../../src/infrastructure/persistence/entities/task-comment.entity.js';
 import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
 import { demoData } from '../../../../src/infrastructure/persistence/seeds/demo-data.js';
@@ -37,10 +37,10 @@ describe('DemoDataSeeder', () => {
     const manager = persistence.dataSource.manager;
     const users = await manager.count(UserEntity);
     const tasks = await manager.count(TaskEntity);
-    const comments = await manager.count(TaskCommentEntity);
+    const comments = await manager.count(CommentEntity);
     expect(users).toBe(demoData.users.length);
     expect(tasks).toBe(demoData.tasks.length);
-    expect(comments).toBe(demoData.taskComments.length);
+    expect(comments).toBe(demoData.comments.length);
   });
 
   it('adds nothing and overwrites nothing when it runs again', async () => {
@@ -59,7 +59,7 @@ describe('DemoDataSeeder', () => {
   it('writes the file of every seeded version with the checksum recorded for it', async () => {
     await seeder.run();
 
-    const versions = await persistence.dataSource.manager.find(TaskAttachmentVersionEntity);
+    const versions = await persistence.dataSource.manager.find(AttachmentVersionEntity);
     const checksums = await Promise.all(
       versions.map(async (version) => {
         const content = await readFile(join(attachmentsPath, version.storageKey));

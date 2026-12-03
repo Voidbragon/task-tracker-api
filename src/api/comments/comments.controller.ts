@@ -11,15 +11,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CommentService } from '../../application/comments/comment.service.js';
+import { AbstractCommentService } from '../../application/comments/abstract-comment.service.js';
+import type { CommentDto } from '../../application/comments/comment.dto.js';
 import type { Actor } from '../../application/common/actor.js';
 import { ErrorCode } from '../../application/common/error-code.js';
-import type { CommentDto } from '../../application/comments/comment.dto.js';
+import type { Page } from '../../application/common/pagination.js';
 import { CurrentActor } from '../auth/current-actor.decorator.js';
 import { Protected } from '../auth/protected.decorator.js';
 import { ApiVersionHeader } from '../common/api-version.js';
-import { DataResponse, PageResponse } from '../common/envelope.js';
-import { ApiData, ApiErrors, ApiPage } from '../common/openapi.js';
+import { ApiErrors } from '../common/openapi.js';
+import { Serialize, SerializePage } from '../common/serialize.decorator.js';
 import {
   CommentListQuery,
   CommentParams,
@@ -34,22 +35,21 @@ import { CommentSerializer } from './comment.serializer.js';
 @ApiVersionHeader()
 @Controller()
 export class CommentsController {
-  constructor(private readonly comments: CommentService) {}
+  constructor(private readonly comments: AbstractCommentService) {}
 
   @Get('tasks/:taskId/comments')
   @ApiOperation({
     summary: 'List the comments of a task',
     description: 'Sorted by creation time, oldest first.',
   })
-  @ApiPage(CommentSerializer, 'A page of comments')
+  @SerializePage(CommentSerializer, 'A page of comments')
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async listComments(
     @CurrentActor() actor: Actor,
     @Param() params: TaskCommentsParams,
     @Query() query: CommentListQuery,
-  ): Promise<PageResponse<CommentDto>> {
-    const page = await this.comments.list(actor, params.taskId, query);
-    return PageResponse.from(page);
+  ): Promise<Page<CommentDto>> {
+    return this.comments.list(actor, params.taskId, query);
   }
 
   @Post('tasks/:taskId/comments')
@@ -57,28 +57,26 @@ export class CommentsController {
     summary: 'Comment on a task',
     description: 'The current user is recorded as the author.',
   })
-  @ApiData(CommentSerializer, { status: HttpStatus.CREATED, description: 'The created comment' })
+  @Serialize(CommentSerializer, { status: HttpStatus.CREATED, description: 'The created comment' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound)
   async createComment(
     @CurrentActor() actor: Actor,
     @Param() params: TaskCommentsParams,
     @Body() body: CreateCommentRequest,
-  ): Promise<DataResponse<CommentDto>> {
-    const comment = await this.comments.create(actor, params.taskId, body);
-    return new DataResponse(comment);
+  ): Promise<CommentDto> {
+    return this.comments.create(actor, params.taskId, body);
   }
 
   @Patch('comments/:commentId')
   @ApiOperation({ summary: 'Edit a comment', description: 'Only the author may edit a comment.' })
-  @ApiData(CommentSerializer, { description: 'The edited comment' })
+  @Serialize(CommentSerializer, { description: 'The edited comment' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.Forbidden, ErrorCode.CommentNotFound)
   async updateComment(
     @CurrentActor() actor: Actor,
     @Param() params: CommentParams,
     @Body() body: UpdateCommentRequest,
-  ): Promise<DataResponse<CommentDto>> {
-    const comment = await this.comments.update(actor, params.commentId, body);
-    return new DataResponse(comment);
+  ): Promise<CommentDto> {
+    return this.comments.update(actor, params.commentId, body);
   }
 
   @Delete('comments/:commentId')

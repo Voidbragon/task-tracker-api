@@ -1,15 +1,14 @@
-import { ErrorCode } from '../../../src/application/common/error-code.js';
 import { UnitOfWork } from '../../../src/application/common/unit-of-work.js';
 import { ProjectMemberRepository } from '../../../src/application/projects/project-member.repository.js';
 import { ProjectRepository } from '../../../src/application/projects/project.repository.js';
 import { ProjectRole } from '../../../src/domain/projects/project-role.js';
 import { ProjectMemberEntity } from '../../../src/infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '../../../src/infrastructure/persistence/entities/project.entity.js';
-import { errorCodeOf } from '../../support/application-error.js';
+import { violatedConstraintOf } from '../../support/constraint-violation.js';
 import { Factory } from '../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../support/persistence.js';
 
-describe('TypeOrmUnitOfWork', () => {
+describe('TransactionalUnitOfWork', () => {
   const missingUserId = '019b0000-0000-7000-8000-00000000ffff';
   let persistence: Persistence;
   let unitOfWork: UnitOfWork;
@@ -52,10 +51,10 @@ describe('TypeOrmUnitOfWork', () => {
   });
 
   it('undoes the writes of every repository when the work fails', async () => {
-    const code = await errorCodeOf(createProjectOwnedBy(missingUserId));
+    const constraint = await violatedConstraintOf(createProjectOwnedBy(missingUserId));
 
     const projectCount = await persistence.dataSource.manager.count(ProjectEntity);
-    expect(code).toBe(ErrorCode.UserNotFound);
+    expect(constraint).toBe('project_members_user_id_foreign');
     expect(projectCount).toBe(0);
   });
 });

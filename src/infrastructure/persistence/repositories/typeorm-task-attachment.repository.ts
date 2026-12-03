@@ -1,31 +1,22 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import {
   TaskAttachmentRepository,
   type NewTaskAttachment,
 } from '../../../application/attachments/task-attachment.repository.js';
-import { ApplicationError } from '../../../application/common/application-error.js';
-import { ErrorCode } from '../../../application/common/error-code.js';
 import type { TaskAttachment } from '../../../domain/attachments/task-attachment.js';
-import { withConstraintErrors, type ConstraintErrors } from '../constraint-errors.js';
 import { TaskAttachmentEntity } from '../entities/task-attachment.entity.js';
-import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
 
 @Injectable()
 export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
-  private readonly constraintErrors: ConstraintErrors = new Map([
-    [
-      'task_attachments_task_id_foreign',
-      () => new ApplicationError(ErrorCode.TaskNotFound, 'The task does not exist'),
-    ],
-  ]);
-
-  constructor(private readonly unitOfWork: TypeOrmUnitOfWork) {
+  constructor(private readonly transactions: TransactionHost<TransactionalAdapterTypeOrm>) {
     super();
   }
 
   private get attachments(): Repository<TaskAttachmentEntity> {
-    return this.unitOfWork.manager.getRepository(TaskAttachmentEntity);
+    return this.transactions.tx.getRepository(TaskAttachmentEntity);
   }
 
   findById(id: string): Promise<TaskAttachment | null> {
@@ -44,9 +35,7 @@ export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
   }
 
   create(attachment: NewTaskAttachment): Promise<TaskAttachment> {
-    return withConstraintErrors(this.constraintErrors, () =>
-      this.attachments.save(this.attachments.create(attachment)),
-    );
+    return this.attachments.save(attachment);
   }
 
   async touch(id: string): Promise<void> {

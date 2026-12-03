@@ -7,28 +7,28 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { TaskComment } from '../../../domain/comments/task-comment.js';
+import type { Comment } from '../../../domain/comments/comment.js';
 import { TaskEntity } from './task.entity.js';
 import { UserEntity } from './user.entity.js';
 
-@Entity({ name: 'task_comments' })
-@Index('task_comments_task_id_created_at_index', ['taskId', 'createdAt'])
-@Index('task_comments_author_id_index', ['authorId'])
-export class TaskCommentEntity implements TaskComment {
+@Entity({ name: 'comments' })
+@Index('comments_task_id_created_at_index', ['taskId', 'createdAt'])
+@Index('comments_author_id_index', ['authorId'])
+export class CommentEntity implements Comment {
   @PrimaryColumn({
     name: 'id',
     type: 'uuid',
     default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'task_comments_pkey',
+    primaryKeyConstraintName: 'comments_pkey',
   })
   id!: string;
 
   @Column({ name: 'task_id', type: 'uuid' })
-  @ForeignKey(() => TaskEntity, { name: 'task_comments_task_id_foreign', onDelete: 'CASCADE' })
+  @ForeignKey(() => TaskEntity, { name: 'comments_task_id_foreign', onDelete: 'CASCADE' })
   taskId!: string;
 
   @Column({ name: 'author_id', type: 'uuid', nullable: true })
-  @ForeignKey(() => UserEntity, { name: 'task_comments_author_id_foreign', onDelete: 'SET NULL' })
+  @ForeignKey(() => UserEntity, { name: 'comments_author_id_foreign', onDelete: 'SET NULL' })
   authorId!: string | null;
 
   @Column({ name: 'body', type: 'varchar', length: 5000 })

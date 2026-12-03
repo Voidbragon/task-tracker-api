@@ -1,9 +1,8 @@
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
 import { TaskRepository } from '../../../../src/application/tasks/task.repository.js';
 import { TaskStatus } from '../../../../src/domain/tasks/task-status.js';
 import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
@@ -52,7 +51,7 @@ describe('TypeOrmTaskRepository', () => {
       const project = await factory.project();
       const outsider = await factory.user();
 
-      const code = await errorCodeOf(
+      const constraint = await violatedConstraintOf(
         tasks.create({
           projectId: project.id,
           title: 'Verify the load calculation',
@@ -65,12 +64,12 @@ describe('TypeOrmTaskRepository', () => {
       );
 
       const stored = await persistence.dataSource.manager.count(TaskEntity);
-      expect(code).toBe(ErrorCode.AssigneeNotProjectMember);
+      expect(constraint).toBe('tasks_project_id_assignee_id_foreign');
       expect(stored).toBe(0);
     });
 
     it('refuses a project that does not exist', async () => {
-      const code = await errorCodeOf(
+      const constraint = await violatedConstraintOf(
         tasks.create({
           projectId: '019b0000-0000-7000-8000-00000000ffff',
           title: 'Verify the load calculation',
@@ -82,7 +81,7 @@ describe('TypeOrmTaskRepository', () => {
         }),
       );
 
-      expect(code).toBe(ErrorCode.ProjectNotFound);
+      expect(constraint).toBe('tasks_project_id_foreign');
     });
   });
 
@@ -173,10 +172,12 @@ describe('TypeOrmTaskRepository', () => {
       const outsider = await factory.user();
       const task = await factory.task(project, { assigneeId: member.id });
 
-      const code = await errorCodeOf(tasks.update(task.id, { assigneeId: outsider.id }));
+      const constraint = await violatedConstraintOf(
+        tasks.update(task.id, { assigneeId: outsider.id }),
+      );
 
       const stored = await tasks.findById(task.id);
-      expect(code).toBe(ErrorCode.AssigneeNotProjectMember);
+      expect(constraint).toBe('tasks_project_id_assignee_id_foreign');
       expect(stored?.assigneeId).toBe(member.id);
     });
 

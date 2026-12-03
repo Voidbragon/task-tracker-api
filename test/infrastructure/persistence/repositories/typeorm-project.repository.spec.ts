@@ -1,10 +1,9 @@
-import { ErrorCode } from '../../../../src/application/common/error-code.js';
 import { ProjectRepository } from '../../../../src/application/projects/project.repository.js';
+import { CommentEntity } from '../../../../src/infrastructure/persistence/entities/comment.entity.js';
 import { ProjectMemberEntity } from '../../../../src/infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '../../../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskCommentEntity } from '../../../../src/infrastructure/persistence/entities/task-comment.entity.js';
 import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
-import { errorCodeOf } from '../../../support/application-error.js';
+import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
@@ -47,12 +46,12 @@ describe('TypeOrmProjectRepository', () => {
     it('refuses a key another project already uses', async () => {
       await factory.project({ key: 'BRIDGE' });
 
-      const code = await errorCodeOf(
+      const constraint = await violatedConstraintOf(
         projects.create({ key: 'BRIDGE', name: 'Second bridge', description: null }),
       );
 
       const stored = await persistence.dataSource.manager.countBy(ProjectEntity, { key: 'BRIDGE' });
-      expect(code).toBe(ErrorCode.ProjectKeyTaken);
+      expect(constraint).toBe('projects_key_unique');
       expect(stored).toBe(1);
     });
   });
@@ -126,7 +125,7 @@ describe('TypeOrmProjectRepository', () => {
       const manager = persistence.dataSource.manager;
       const members = await manager.countBy(ProjectMemberEntity, { projectId: project.id });
       const tasks = await manager.find(TaskEntity);
-      const comments = await manager.count(TaskCommentEntity);
+      const comments = await manager.count(CommentEntity);
       expect(deleted).toBe(true);
       expect(members).toBe(0);
       expect(tasks.map((remaining) => remaining.id)).toEqual([otherTask.id]);
