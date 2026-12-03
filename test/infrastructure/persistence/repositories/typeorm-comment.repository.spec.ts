@@ -1,5 +1,5 @@
-import { CommentRepository } from '../../../../src/application/comments/comment.repository.js';
-import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
+import { CommentRepository } from '#application/comments/comment.repository.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';

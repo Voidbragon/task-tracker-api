@@ -1,9 +1,9 @@
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 import { firstValueFrom, throwError } from 'rxjs';
 import { QueryFailedError } from 'typeorm';
-import { ApplicationError } from '../../../src/application/common/application-error.js';
-import { ErrorCode } from '../../../src/application/common/error-code.js';
-import { ConstraintErrorsInterceptor } from '../../../src/infrastructure/persistence/constraint-errors.interceptor.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { ConstraintErrorsInterceptor } from '#infrastructure/persistence/constraint-errors.interceptor.js';
 
 function violation(constraint: string): QueryFailedError {
   return new QueryFailedError('INSERT', [], Object.assign(new Error('violation'), { constraint }));

@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
-import { ProjectRole } from '../../src/domain/projects/project-role.js';
-import type { TaskEntity } from '../../src/infrastructure/persistence/entities/task.entity.js';
-import type { UserEntity } from '../../src/infrastructure/persistence/entities/user.entity.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import type { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import type { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { as, startApi, type Api } from '../support/api.js';
 import { Factory } from '../support/factory.js';
 import { emptyDatabase } from '../support/persistence.js';

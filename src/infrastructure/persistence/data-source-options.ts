@@ -1,5 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
-import type { DatabaseConfig } from '../../config/database.config.js';
+import type { DatabaseConfig } from '#config/database.config.js';
 import { entities } from './entities/index.js';
 import { migrations } from './migrations/index.js';
 

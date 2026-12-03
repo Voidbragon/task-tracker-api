@@ -1,5 +1,5 @@
-import { ProjectRole } from '../../../domain/projects/project-role.js';
-import { TaskStatus } from '../../../domain/tasks/task-status.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
 
 const users = {
   olena: '019b0000-0000-7000-8000-000000000001',

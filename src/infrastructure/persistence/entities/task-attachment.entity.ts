@@ -7,7 +7,7 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { TaskAttachment } from '../../../domain/attachments/task-attachment.js';
+import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
 import { TaskEntity } from './task.entity.js';
 
 @Entity({ name: 'task_attachments' })

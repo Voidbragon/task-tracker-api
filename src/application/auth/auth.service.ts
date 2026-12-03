@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { ApplicationError } from '../common/application-error.js';
-import { ErrorCode } from '../common/error-code.js';
-import { UserRepository } from '../users/user.repository.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { UserRepository } from '#application/users/user.repository.js';
 import { AbstractAuthService } from './abstract-auth.service.js';
 import { AccessTokenIssuer } from './access-token-issuer.js';
 import type { AccessTokenDto, DemoLoginData } from './auth.dto.js';

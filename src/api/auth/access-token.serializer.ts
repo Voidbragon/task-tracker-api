@@ -1,6 +1,6 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import type { AccessTokenDto } from '../../application/auth/auth.dto.js';
+import type { AccessTokenDto } from '#application/auth/auth.dto.js';
 
 @ApiSchema({ name: 'AccessTokenResponse' })
 export class AccessTokenSerializer implements AccessTokenDto {

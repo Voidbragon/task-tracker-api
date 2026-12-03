@@ -1,7 +1,7 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import type { CommentDto } from '../../application/comments/comment.dto.js';
-import { UserSummarySerializer } from '../users/user-summary.serializer.js';
+import type { CommentDto } from '#application/comments/comment.dto.js';
+import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 
 @ApiSchema({ name: 'CommentResponse' })
 export class CommentSerializer implements CommentDto {

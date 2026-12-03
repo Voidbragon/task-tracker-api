@@ -1,11 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
-import type {
-  CreateCommentData,
-  UpdateCommentData,
-} from '../../application/comments/comment.dto.js';
-import { Trim } from '../common/input-rules.js';
+import type { CreateCommentData, UpdateCommentData } from '#application/comments/comment.dto.js';
+import { Trim } from '#api/common/input-rules.js';
 
 export class TaskCommentsParams {
   @ApiProperty({ format: 'uuid', description: 'Task id' })

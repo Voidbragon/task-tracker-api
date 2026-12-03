@@ -7,8 +7,8 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import { ApplicationError } from '../../application/common/application-error.js';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
 import { errorCatalog } from './error-catalog.js';
 import { ErrorBody, ErrorResponse } from './error.response.js';
 import { RequestValidationException } from './request-validation.js';

@@ -1,5 +1,5 @@
 import type { OpenAPIObject } from '@nestjs/swagger';
-import { buildOpenApiDocument } from '../../src/api/openapi-document.js';
+import { buildOpenApiDocument } from '#api/openapi-document.js';
 import { startApi, type Api } from '../support/api.js';
 
 type PathItem = OpenAPIObject['paths'][string];

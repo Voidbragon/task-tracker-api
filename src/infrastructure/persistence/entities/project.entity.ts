@@ -7,7 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import type { Project } from '../../../domain/projects/project.js';
+import type { Project } from '#domain/projects/project.js';
 
 @Entity({ name: 'projects' })
 @Unique('projects_key_unique', ['key'])

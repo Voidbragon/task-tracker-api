@@ -1,4 +1,4 @@
-import type { Actor } from '../common/actor.js';
+import type { Actor } from '#application/common/actor.js';
 import type {
   AttachmentContent,
   AttachmentDto,

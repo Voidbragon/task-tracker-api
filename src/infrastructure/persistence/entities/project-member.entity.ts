@@ -8,8 +8,8 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { ProjectMember } from '../../../domain/projects/project-member.js';
-import { ProjectRole } from '../../../domain/projects/project-role.js';
+import type { ProjectMember } from '#domain/projects/project-member.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
 import { ProjectEntity } from './project.entity.js';
 import { UserEntity } from './user.entity.js';
 

@@ -1,5 +1,5 @@
-import type { Comment } from '../../domain/comments/comment.js';
-import type { Page, PageRequest } from '../common/pagination.js';
+import type { Comment } from '#domain/comments/comment.js';
+import type { Page, PageRequest } from '#application/common/pagination.js';
 
 export interface NewComment {
   readonly taskId: string;

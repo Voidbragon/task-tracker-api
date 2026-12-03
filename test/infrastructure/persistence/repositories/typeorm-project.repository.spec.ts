@@ -1,8 +1,8 @@
-import { ProjectRepository } from '../../../../src/application/projects/project.repository.js';
-import { CommentEntity } from '../../../../src/infrastructure/persistence/entities/comment.entity.js';
-import { ProjectMemberEntity } from '../../../../src/infrastructure/persistence/entities/project-member.entity.js';
-import { ProjectEntity } from '../../../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
+import { ProjectRepository } from '#application/projects/project.repository.js';
+import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
+import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
+import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';

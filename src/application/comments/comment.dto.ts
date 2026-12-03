@@ -1,4 +1,4 @@
-import type { UserSummaryDto } from '../users/user.dto.js';
+import type { UserSummaryDto } from '#application/users/user.dto.js';
 
 export interface CommentDto {
   readonly id: string;

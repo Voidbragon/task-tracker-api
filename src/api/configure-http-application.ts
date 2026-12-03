@@ -1,5 +1,5 @@
 import { VersioningType, type INestApplication } from '@nestjs/common';
-import { AppConfig } from '../config/app.config.js';
+import { AppConfig } from '#config/app.config.js';
 import { apiVersionHeader } from './common/api-version.js';
 import { serveOpenApiDocument } from './openapi-document.js';
 

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { ErrorCode } from '#application/common/error-code.js';
 
 export interface ErrorDefinition {
   readonly status: HttpStatus;

@@ -1,5 +1,5 @@
-import type { Actor } from '../common/actor.js';
-import type { Page } from '../common/pagination.js';
+import type { Actor } from '#application/common/actor.js';
+import type { Page } from '#application/common/pagination.js';
 import type { CreateTaskData, TaskDto, TaskListCriteria, UpdateTaskData } from './task.dto.js';
 
 export abstract class AbstractTaskService {

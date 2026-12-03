@@ -1,10 +1,10 @@
 import { JwtService } from '@nestjs/jwt';
-import { AccessTokenIssuer } from '../../../src/application/auth/access-token-issuer.js';
-import { Authenticator } from '../../../src/application/auth/authenticator.js';
-import { ApplicationError } from '../../../src/application/common/application-error.js';
-import { ErrorCode } from '../../../src/application/common/error-code.js';
-import { AuthConfig } from '../../../src/config/auth.config.js';
-import type { UserEntity } from '../../../src/infrastructure/persistence/entities/user.entity.js';
+import { AccessTokenIssuer } from '#application/auth/access-token-issuer.js';
+import { Authenticator } from '#application/auth/authenticator.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { AuthConfig } from '#config/auth.config.js';
+import type { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { Factory } from '../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../support/persistence.js';
 

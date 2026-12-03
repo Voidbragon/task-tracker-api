@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { ProjectMember } from '../../domain/projects/project-member.js';
-import { ProjectRole } from '../../domain/projects/project-role.js';
-import type { Actor } from '../common/actor.js';
-import { ApplicationError } from '../common/application-error.js';
-import { ErrorCode } from '../common/error-code.js';
-import { UnitOfWork } from '../common/unit-of-work.js';
-import { UserSummaries, type UserSummaryLookup } from '../users/user-summaries.js';
-import { UserRepository } from '../users/user.repository.js';
+import type { ProjectMember } from '#domain/projects/project-member.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import type { Actor } from '#application/common/actor.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { UnitOfWork } from '#application/common/unit-of-work.js';
+import { UserSummaries, type UserSummaryLookup } from '#application/users/user-summaries.js';
+import { UserRepository } from '#application/users/user.repository.js';
 import { AbstractProjectMemberService } from './abstract-project-member.service.js';
 import { ProjectAccess } from './project-access.js';
 import type {

@@ -1,5 +1,5 @@
-import type { Actor } from '../common/actor.js';
-import type { Page, PageRequest } from '../common/pagination.js';
+import type { Actor } from '#application/common/actor.js';
+import type { Page, PageRequest } from '#application/common/pagination.js';
 import type { CommentDto, CreateCommentData, UpdateCommentData } from './comment.dto.js';
 
 export abstract class AbstractCommentService {

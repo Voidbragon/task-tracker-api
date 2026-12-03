@@ -15,9 +15,9 @@ import type {
   CreateTaskData,
   TaskListCriteria,
   UpdateTaskData,
-} from '../../application/tasks/task.dto.js';
-import { TaskStatus } from '../../domain/tasks/task-status.js';
-import { IfPresent, IsCalendarDate, Trim, TrimToNull } from '../common/input-rules.js';
+} from '#application/tasks/task.dto.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
+import { IfPresent, IsCalendarDate, Trim, TrimToNull } from '#api/common/input-rules.js';
 
 export class ProjectTasksParams {
   @ApiProperty({ format: 'uuid', description: 'Project id' })

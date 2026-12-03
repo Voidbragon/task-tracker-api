@@ -5,8 +5,8 @@ import { dirname, resolve, sep } from 'node:path';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { Injectable } from '@nestjs/common';
-import { FileStorage, type StoredFile } from '../../application/attachments/file-storage.js';
-import { StorageConfig } from '../../config/storage.config.js';
+import { FileStorage, type StoredFile } from '#application/attachments/file-storage.js';
+import { StorageConfig } from '#config/storage.config.js';
 
 @Injectable()
 export class LocalFileStorage extends FileStorage {

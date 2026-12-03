@@ -1,7 +1,7 @@
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
-import { Authenticator } from '../../application/auth/authenticator.js';
-import { ApplicationError } from '../../application/common/application-error.js';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { Authenticator } from '#application/auth/authenticator.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 
 @Injectable()

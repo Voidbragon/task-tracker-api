@@ -5,6 +5,12 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "imports": {
+    "#*": {
+      "source": "./src/*",
+      "default": "./dist/*"
+    }
+  },
   "engines": {
     "node": ">=24.11.0"
   },

@@ -1,5 +1,5 @@
-import { TaskAttachmentRepository } from '../../../../src/application/attachments/task-attachment.repository.js';
-import { AttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/attachment-version.entity.js';
+import { TaskAttachmentRepository } from '#application/attachments/task-attachment.repository.js';
+import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';

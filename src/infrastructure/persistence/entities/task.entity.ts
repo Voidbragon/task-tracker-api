@@ -8,8 +8,8 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { TaskStatus } from '../../../domain/tasks/task-status.js';
-import type { Task } from '../../../domain/tasks/task.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
+import type { Task } from '#domain/tasks/task.js';
 import { ProjectMemberEntity } from './project-member.entity.js';
 import { ProjectEntity } from './project.entity.js';
 import { UserEntity } from './user.entity.js';

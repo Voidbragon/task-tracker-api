@@ -6,11 +6,11 @@ import {
   AttachmentVersionRepository,
   type NewAttachmentVersion,
   type StorageKeyScope,
-} from '../../../application/attachments/attachment-version.repository.js';
-import type { AttachmentVersion } from '../../../domain/attachments/attachment-version.js';
-import { AttachmentVersionEntity } from '../entities/attachment-version.entity.js';
-import { TaskAttachmentEntity } from '../entities/task-attachment.entity.js';
-import { TaskEntity } from '../entities/task.entity.js';
+} from '#application/attachments/attachment-version.repository.js';
+import type { AttachmentVersion } from '#domain/attachments/attachment-version.js';
+import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
+import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 
 @Injectable()
 export class TypeOrmAttachmentVersionRepository extends AttachmentVersionRepository {

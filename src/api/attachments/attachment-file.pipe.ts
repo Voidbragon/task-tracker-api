@@ -1,6 +1,6 @@
 import { FileValidator, Injectable, ParseFilePipe } from '@nestjs/common';
-import { FieldError } from '../common/error.response.js';
-import { RequestValidationException } from '../common/request-validation.js';
+import { FieldError } from '#api/common/error.response.js';
+import { RequestValidationException } from '#api/common/request-validation.js';
 
 interface LengthLimit {
   readonly maxLength: number;

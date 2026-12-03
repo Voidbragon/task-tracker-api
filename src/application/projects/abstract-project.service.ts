@@ -1,5 +1,5 @@
-import type { Actor } from '../common/actor.js';
-import type { Page, PageRequest } from '../common/pagination.js';
+import type { Actor } from '#application/common/actor.js';
+import type { Page, PageRequest } from '#application/common/pagination.js';
 import type { CreateProjectData, ProjectDto, UpdateProjectData } from './project.dto.js';
 
 export abstract class AbstractProjectService {

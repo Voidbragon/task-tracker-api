@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { MulterModule } from '@nestjs/platform-express';
-import { ApplicationModule } from '../application/application.module.js';
-import { AppConfig } from '../config/app.config.js';
-import { StorageConfig } from '../config/storage.config.js';
+import { ApplicationModule } from '#application/application.module.js';
+import { AppConfig } from '#config/app.config.js';
+import { StorageConfig } from '#config/storage.config.js';
 import { AttachmentsController } from './attachments/attachments.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { CommentsController } from './comments/comments.controller.js';

@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { DataSource } from 'typeorm';
-import { AuthConfig } from '../../src/config/auth.config.js';
-import { UserEntity } from '../../src/infrastructure/persistence/entities/user.entity.js';
+import { AuthConfig } from '#config/auth.config.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { startApi, type Api } from '../support/api.js';
 import { Factory } from '../support/factory.js';
 import { emptyDatabase } from '../support/persistence.js';

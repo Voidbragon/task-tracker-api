@@ -3,13 +3,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DataSource, EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
-import { AttachmentVersionEntity } from '../entities/attachment-version.entity.js';
-import { CommentEntity } from '../entities/comment.entity.js';
-import { ProjectMemberEntity } from '../entities/project-member.entity.js';
-import { ProjectEntity } from '../entities/project.entity.js';
-import { TaskAttachmentEntity } from '../entities/task-attachment.entity.js';
-import { TaskEntity } from '../entities/task.entity.js';
-import { UserEntity } from '../entities/user.entity.js';
+import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
+import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
+import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
+import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
+import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { demoData } from './demo-data.js';
 
 export class DemoDataSeeder {

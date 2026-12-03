@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { map, type Observable } from 'rxjs';
-import type { Page } from '../../application/common/pagination.js';
+import type { Page } from '#application/common/pagination.js';
 import { DataResponse, PageMeta, PageResponse } from './envelope.js';
 import { Envelope, type EnvelopeKind } from './serialize.decorator.js';
 

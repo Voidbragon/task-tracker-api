@@ -173,6 +173,9 @@ layer imports.
   into that class and drops every field the class does not expose. The same class is the
   response schema in OpenAPI, so the documented shape and the sent one cannot differ.
   Request DTOs describe and clean the input.
+- **Imports.** A module outside the importer's folder is imported by its path from `src`:
+  `#application/...`, `#domain/...`. The alias is a Node subpath import in `package.json`;
+  TypeScript and Vitest resolve it to `src` through the `source` condition, Node to `dist`.
 - **API surface.** A success is `{ data }` or `{ data, meta }`, a failure is
   `{ error: { code, message, details } }`. `error-catalog.ts` maps every error code to its
   HTTP status and to the description shown in Swagger.

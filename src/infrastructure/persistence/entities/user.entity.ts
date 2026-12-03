@@ -7,7 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import type { User } from '../../../domain/users/user.js';
+import type { User } from '#domain/users/user.js';
 
 @Entity({ name: 'users' })
 @Unique('users_email_unique', ['email'])

@@ -1,13 +1,13 @@
 import type { DataSource } from 'typeorm';
-import { ProjectRole } from '../../src/domain/projects/project-role.js';
-import { TaskStatus } from '../../src/domain/tasks/task-status.js';
-import { AttachmentVersionEntity } from '../../src/infrastructure/persistence/entities/attachment-version.entity.js';
-import { CommentEntity } from '../../src/infrastructure/persistence/entities/comment.entity.js';
-import { ProjectMemberEntity } from '../../src/infrastructure/persistence/entities/project-member.entity.js';
-import { ProjectEntity } from '../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskAttachmentEntity } from '../../src/infrastructure/persistence/entities/task-attachment.entity.js';
-import { TaskEntity } from '../../src/infrastructure/persistence/entities/task.entity.js';
-import { UserEntity } from '../../src/infrastructure/persistence/entities/user.entity.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
+import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
+import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
+import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
+import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
+import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 
 export class Factory {
   private sequence = 0;

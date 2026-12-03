@@ -1,7 +1,7 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
-import { ConfigurationModule } from '../../src/config/configuration.module.js';
-import { InfrastructureModule } from '../../src/infrastructure/infrastructure.module.js';
+import { ConfigurationModule } from '#config/configuration.module.js';
+import { InfrastructureModule } from '#infrastructure/infrastructure.module.js';
 
 export interface Persistence {
   readonly module: TestingModule;

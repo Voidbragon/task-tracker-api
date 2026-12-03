@@ -2,9 +2,9 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import { In, type Repository } from 'typeorm';
-import { UserRepository } from '../../../application/users/user.repository.js';
-import type { User } from '../../../domain/users/user.js';
-import { UserEntity } from '../entities/user.entity.js';
+import { UserRepository } from '#application/users/user.repository.js';
+import type { User } from '#domain/users/user.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 
 @Injectable()
 export class TypeOrmUserRepository extends UserRepository {

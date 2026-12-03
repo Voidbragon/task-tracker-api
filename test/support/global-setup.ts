@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
-import { DatabaseConfig } from '../../src/config/database.config.js';
-import { loadEnvironment } from '../../src/config/environment.js';
-import { dataSourceOptions } from '../../src/infrastructure/persistence/data-source-options.js';
+import { DatabaseConfig } from '#config/database.config.js';
+import { loadEnvironment } from '#config/environment.js';
+import { dataSourceOptions } from '#infrastructure/persistence/data-source-options.js';
 
 export default async function setup(): Promise<void> {
   const database = DatabaseConfig.fromEnvironment(loadEnvironment());

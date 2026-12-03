@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AccessTokenIssuer, type AccessToken } from '../../application/auth/access-token-issuer.js';
+import { AccessTokenIssuer, type AccessToken } from '#application/auth/access-token-issuer.js';
 
 @Injectable()
 export class JwtAccessTokenIssuer extends AccessTokenIssuer {

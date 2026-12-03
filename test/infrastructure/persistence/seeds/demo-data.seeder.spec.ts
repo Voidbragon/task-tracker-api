@@ -2,13 +2,13 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { AttachmentVersionEntity } from '../../../../src/infrastructure/persistence/entities/attachment-version.entity.js';
-import { CommentEntity } from '../../../../src/infrastructure/persistence/entities/comment.entity.js';
-import { ProjectEntity } from '../../../../src/infrastructure/persistence/entities/project.entity.js';
-import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
-import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
-import { demoData } from '../../../../src/infrastructure/persistence/seeds/demo-data.js';
-import { DemoDataSeeder } from '../../../../src/infrastructure/persistence/seeds/demo-data.seeder.js';
+import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
+import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
+import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
+import { demoData } from '#infrastructure/persistence/seeds/demo-data.js';
+import { DemoDataSeeder } from '#infrastructure/persistence/seeds/demo-data.seeder.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
 describe('DemoDataSeeder', () => {

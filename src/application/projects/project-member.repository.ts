@@ -1,5 +1,5 @@
-import type { ProjectMember } from '../../domain/projects/project-member.js';
-import type { ProjectRole } from '../../domain/projects/project-role.js';
+import type { ProjectMember } from '#domain/projects/project-member.js';
+import type { ProjectRole } from '#domain/projects/project-role.js';
 
 export interface NewProjectMember {
   readonly projectId: string;

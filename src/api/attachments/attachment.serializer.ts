@@ -3,9 +3,9 @@ import { Expose, Transform, Type } from 'class-transformer';
 import type {
   AttachmentDto,
   AttachmentVersionDto,
-} from '../../application/attachments/attachment.dto.js';
-import type { AttachmentMetadata } from '../../domain/attachments/attachment-version.js';
-import { UserSummarySerializer } from '../users/user-summary.serializer.js';
+} from '#application/attachments/attachment.dto.js';
+import type { AttachmentMetadata } from '#domain/attachments/attachment-version.js';
+import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 
 @ApiSchema({ name: 'AttachmentVersionResponse' })
 export class AttachmentVersionSerializer implements AttachmentVersionDto {

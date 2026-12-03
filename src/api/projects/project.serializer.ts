@@ -1,6 +1,6 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import type { ProjectDto } from '../../application/projects/project.dto.js';
+import type { ProjectDto } from '#application/projects/project.dto.js';
 
 @ApiSchema({ name: 'ProjectResponse' })
 export class ProjectSerializer implements ProjectDto {

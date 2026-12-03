@@ -29,15 +29,15 @@
             "patterns": [
               {
                 "group": [
-                  "**/application/**",
-                  "**/infrastructure/**",
-                  "**/api/**",
-                  "**/config/**"
+                  "#application/**",
+                  "#infrastructure/**",
+                  "#api/**",
+                  "#config/**"
                 ],
                 "message": "The domain layer depends on nothing outside itself."
               },
               {
-                "regex": "^[^.]",
+                "regex": "^[^.#]",
                 "message": "The domain layer imports no packages."
               }
             ]
@@ -56,9 +56,9 @@
             "patterns": [
               {
                 "group": [
-                  "**/infrastructure/**",
-                  "**/api/**",
-                  "**/config/**"
+                  "#infrastructure/**",
+                  "#api/**",
+                  "#config/**"
                 ],
                 "message": "The application layer depends only on the domain layer."
               },
@@ -94,7 +94,7 @@
             "patterns": [
               {
                 "group": [
-                  "**/api/**"
+                  "#api/**"
                 ],
                 "message": "The infrastructure layer does not depend on the API layer."
               }
@@ -114,7 +114,7 @@
             "patterns": [
               {
                 "group": [
-                  "**/infrastructure/**",
+                  "#infrastructure/**",
                   "typeorm",
                   "typeorm/**",
                   "@nestjs/typeorm"
@@ -137,10 +137,10 @@
             "patterns": [
               {
                 "group": [
-                  "**/domain/**",
-                  "**/application/**",
-                  "**/infrastructure/**",
-                  "**/api/**"
+                  "#domain/**",
+                  "#application/**",
+                  "#infrastructure/**",
+                  "#api/**"
                 ],
                 "message": "The configuration depends on no layer."
               }

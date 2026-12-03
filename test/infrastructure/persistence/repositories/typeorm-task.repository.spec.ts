@@ -1,7 +1,7 @@
-import { TaskRepository } from '../../../../src/application/tasks/task.repository.js';
-import { TaskStatus } from '../../../../src/domain/tasks/task-status.js';
-import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
-import { UserEntity } from '../../../../src/infrastructure/persistence/entities/user.entity.js';
+import { TaskRepository } from '#application/tasks/task.repository.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';

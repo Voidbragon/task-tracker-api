@@ -1,5 +1,5 @@
-import type { Project } from '../../domain/projects/project.js';
-import type { Page, PageRequest } from '../common/pagination.js';
+import type { Project } from '#domain/projects/project.js';
+import type { Page, PageRequest } from '#application/common/pagination.js';
 
 export interface NewProject {
   readonly key: string;

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { User } from '../../domain/users/user.js';
+import type { User } from '#domain/users/user.js';
 import type { UserSummaryDto } from './user.dto.js';
 import { UserRepository } from './user.repository.js';
 

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import type { UserSummaryDto } from '../../application/users/user.dto.js';
+import type { UserSummaryDto } from '#application/users/user.dto.js';
 
 @ApiSchema({ name: 'UserSummaryResponse' })
 export class UserSummarySerializer implements UserSummaryDto {

@@ -2,21 +2,16 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import { LessThan, type FindOptionsWhere, type Repository } from 'typeorm';
-import {
-  pageOffset,
-  toPage,
-  type Page,
-  type PageRequest,
-} from '../../../application/common/pagination.js';
+import { pageOffset, toPage, type Page, type PageRequest } from '#application/common/pagination.js';
 import {
   TaskRepository,
   type NewTask,
   type TaskChanges,
   type TaskSearch,
-} from '../../../application/tasks/task.repository.js';
-import type { Task } from '../../../domain/tasks/task.js';
-import { TaskEntity } from '../entities/task.entity.js';
-import { hasChanges } from '../has-changes.js';
+} from '#application/tasks/task.repository.js';
+import type { Task } from '#domain/tasks/task.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
+import { hasChanges } from '#infrastructure/persistence/has-changes.js';
 
 @Injectable()
 export class TypeOrmTaskRepository extends TaskRepository {

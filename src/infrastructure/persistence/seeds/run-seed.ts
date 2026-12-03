@@ -1,6 +1,6 @@
-import { loadEnvironment } from '../../../config/environment.js';
-import { StorageConfig } from '../../../config/storage.config.js';
-import dataSource from '../data-source.js';
+import { loadEnvironment } from '#config/environment.js';
+import { StorageConfig } from '#config/storage.config.js';
+import dataSource from '#infrastructure/persistence/data-source.js';
 import { DemoDataSeeder } from './demo-data.seeder.js';
 
 const storage = StorageConfig.fromEnvironment(loadEnvironment());

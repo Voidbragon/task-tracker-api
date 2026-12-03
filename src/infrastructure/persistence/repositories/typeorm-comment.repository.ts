@@ -2,18 +2,10 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import {
-  CommentRepository,
-  type NewComment,
-} from '../../../application/comments/comment.repository.js';
-import {
-  pageOffset,
-  toPage,
-  type Page,
-  type PageRequest,
-} from '../../../application/common/pagination.js';
-import type { Comment } from '../../../domain/comments/comment.js';
-import { CommentEntity } from '../entities/comment.entity.js';
+import { CommentRepository, type NewComment } from '#application/comments/comment.repository.js';
+import { pageOffset, toPage, type Page, type PageRequest } from '#application/common/pagination.js';
+import type { Comment } from '#domain/comments/comment.js';
+import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
 
 @Injectable()
 export class TypeOrmCommentRepository extends CommentRepository {

@@ -5,9 +5,9 @@ import type { Repository } from 'typeorm';
 import {
   TaskAttachmentRepository,
   type NewTaskAttachment,
-} from '../../../application/attachments/task-attachment.repository.js';
-import type { TaskAttachment } from '../../../domain/attachments/task-attachment.js';
-import { TaskAttachmentEntity } from '../entities/task-attachment.entity.js';
+} from '#application/attachments/task-attachment.repository.js';
+import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
+import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
 
 @Injectable()
 export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {

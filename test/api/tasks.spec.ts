@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { TaskStatus } from '../../src/domain/tasks/task-status.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
 import { as, startApi, type Api } from '../support/api.js';
 import { Factory } from '../support/factory.js';
 import { emptyDatabase } from '../support/persistence.js';

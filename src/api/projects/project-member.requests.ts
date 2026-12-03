@@ -3,9 +3,9 @@ import { IsEmail, IsEnum, IsUUID, MaxLength } from 'class-validator';
 import type {
   AddProjectMemberData,
   ChangeProjectMemberRoleData,
-} from '../../application/projects/project-member.dto.js';
-import { ProjectRole } from '../../domain/projects/project-role.js';
-import { NormalizeEmail } from '../common/input-rules.js';
+} from '#application/projects/project-member.dto.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import { NormalizeEmail } from '#api/common/input-rules.js';
 
 export class ProjectMembersParams {
   @ApiProperty({ format: 'uuid', description: 'Project id' })

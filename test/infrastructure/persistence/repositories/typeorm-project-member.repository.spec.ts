@@ -1,6 +1,6 @@
-import { ProjectMemberRepository } from '../../../../src/application/projects/project-member.repository.js';
-import { ProjectRole } from '../../../../src/domain/projects/project-role.js';
-import { TaskEntity } from '../../../../src/infrastructure/persistence/entities/task.entity.js';
+import { ProjectMemberRepository } from '#application/projects/project-member.repository.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';

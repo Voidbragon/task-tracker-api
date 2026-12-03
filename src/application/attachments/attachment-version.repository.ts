@@ -1,7 +1,7 @@
 import type {
   AttachmentMetadata,
   AttachmentVersion,
-} from '../../domain/attachments/attachment-version.js';
+} from '#domain/attachments/attachment-version.js';
 
 export interface NewAttachmentVersion {
   readonly attachmentId: string;

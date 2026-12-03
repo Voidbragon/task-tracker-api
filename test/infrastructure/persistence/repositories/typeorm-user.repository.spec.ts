@@ -1,4 +1,4 @@
-import { UserRepository } from '../../../../src/application/users/user.repository.js';
+import { UserRepository } from '#application/users/user.repository.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 

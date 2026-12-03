@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
-import { StorageConfig } from '../../../src/config/storage.config.js';
-import { LocalFileStorage } from '../../../src/infrastructure/storage/local-file-storage.js';
+import { StorageConfig } from '#config/storage.config.js';
+import { LocalFileStorage } from '#infrastructure/storage/local-file-storage.js';
 
 describe('LocalFileStorage', () => {
   const fixturePath = join(import.meta.dirname, '../../fixtures/deck-plate.dxf');

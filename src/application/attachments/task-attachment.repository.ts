@@ -1,4 +1,4 @@
-import type { TaskAttachment } from '../../domain/attachments/task-attachment.js';
+import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
 
 export interface NewTaskAttachment {
   readonly taskId: string;

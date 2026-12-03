@@ -2,21 +2,16 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import {
-  pageOffset,
-  toPage,
-  type Page,
-  type PageRequest,
-} from '../../../application/common/pagination.js';
+import { pageOffset, toPage, type Page, type PageRequest } from '#application/common/pagination.js';
 import {
   ProjectRepository,
   type NewProject,
   type ProjectChanges,
-} from '../../../application/projects/project.repository.js';
-import type { Project } from '../../../domain/projects/project.js';
-import { ProjectMemberEntity } from '../entities/project-member.entity.js';
-import { ProjectEntity } from '../entities/project.entity.js';
-import { hasChanges } from '../has-changes.js';
+} from '#application/projects/project.repository.js';
+import type { Project } from '#domain/projects/project.js';
+import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
+import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
+import { hasChanges } from '#infrastructure/persistence/has-changes.js';
 
 @Injectable()
 export class TypeOrmProjectRepository extends ProjectRepository {

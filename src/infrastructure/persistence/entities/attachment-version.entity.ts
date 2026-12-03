@@ -12,7 +12,7 @@ import {
 import type {
   AttachmentMetadata,
   AttachmentVersion,
-} from '../../../domain/attachments/attachment-version.js';
+} from '#domain/attachments/attachment-version.js';
 import { TaskAttachmentEntity } from './task-attachment.entity.js';
 import { UserEntity } from './user.entity.js';
 

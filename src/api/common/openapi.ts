@@ -1,6 +1,6 @@
 import { applyDecorators, HttpStatus } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { ErrorCode } from '#application/common/error-code.js';
 import { errorCatalog } from './error-catalog.js';
 import { ErrorBody, ErrorResponse, FieldError } from './error.response.js';
 

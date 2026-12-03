@@ -20,19 +20,19 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import { AbstractAttachmentService } from '../../application/attachments/abstract-attachment.service.js';
+import { AbstractAttachmentService } from '#application/attachments/abstract-attachment.service.js';
 import type {
   AttachmentDto,
   AttachmentVersionDto,
   UploadedFileData,
-} from '../../application/attachments/attachment.dto.js';
-import type { Actor } from '../../application/common/actor.js';
-import { ErrorCode } from '../../application/common/error-code.js';
-import { CurrentActor } from '../auth/current-actor.decorator.js';
-import { Protected } from '../auth/protected.decorator.js';
-import { ApiVersionHeader } from '../common/api-version.js';
-import { ApiErrors } from '../common/openapi.js';
-import { Serialize } from '../common/serialize.decorator.js';
+} from '#application/attachments/attachment.dto.js';
+import type { Actor } from '#application/common/actor.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { CurrentActor } from '#api/auth/current-actor.decorator.js';
+import { Protected } from '#api/auth/protected.decorator.js';
+import { ApiVersionHeader } from '#api/common/api-version.js';
+import { ApiErrors } from '#api/common/openapi.js';
+import { Serialize } from '#api/common/serialize.decorator.js';
 import { AttachmentFilePipe } from './attachment-file.pipe.js';
 import { AttachmentUploadInterceptor } from './attachment-upload.interceptor.js';
 import {

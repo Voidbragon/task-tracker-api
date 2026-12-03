@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { ApplicationError } from '../../application/common/application-error.js';
-import { ErrorCode } from '../../application/common/error-code.js';
-import { ReadinessProbe } from '../../application/health/readiness-probe.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { ReadinessProbe } from '#application/health/readiness-probe.js';
 
 @Injectable()
 export class DatabaseReadinessProbe extends ReadinessProbe {

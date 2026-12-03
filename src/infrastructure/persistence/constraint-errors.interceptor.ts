@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { catchError, throwError, type Observable } from 'rxjs';
 import { QueryFailedError } from 'typeorm';
-import { ApplicationError } from '../../application/common/application-error.js';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { ApplicationError } from '#application/common/application-error.js';
+import { ErrorCode } from '#application/common/error-code.js';
 
 @Injectable()
 export class ConstraintErrorsInterceptor implements NestInterceptor {

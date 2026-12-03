@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ErrorCode } from '../../application/common/error-code.js';
+import { ErrorCode } from '#application/common/error-code.js';
 
 export class FieldError {
   @ApiProperty({ example: 'title', description: 'Name of the rejected body, query or path field' })

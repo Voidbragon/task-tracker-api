@@ -5,10 +5,10 @@ import type { Repository } from 'typeorm';
 import {
   ProjectMemberRepository,
   type NewProjectMember,
-} from '../../../application/projects/project-member.repository.js';
-import type { ProjectMember } from '../../../domain/projects/project-member.js';
-import type { ProjectRole } from '../../../domain/projects/project-role.js';
-import { ProjectMemberEntity } from '../entities/project-member.entity.js';
+} from '#application/projects/project-member.repository.js';
+import type { ProjectMember } from '#domain/projects/project-member.js';
+import type { ProjectRole } from '#domain/projects/project-role.js';
+import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
 
 @Injectable()
 export class TypeOrmProjectMemberRepository extends ProjectMemberRepository {
