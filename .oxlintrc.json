@@ -125,6 +125,29 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/config/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/domain/**",
+                  "**/application/**",
+                  "**/infrastructure/**",
+                  "**/api/**"
+                ],
+                "message": "The configuration depends on no layer."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
