@@ -8,7 +8,7 @@ import { ClsModule } from 'nestjs-cls';
 import { DataSource } from 'typeorm';
 import { AttachmentVersionRepository } from '#application/attachments/attachment-version.repository.js';
 import { FileStorage } from '#application/attachments/file-storage.js';
-import { TaskAttachmentRepository } from '#application/attachments/task-attachment.repository.js';
+import { AttachmentRepository } from '#application/attachments/attachment.repository.js';
 import { AccessTokenIssuer } from '#application/auth/access-token-issuer.js';
 import { Authenticator } from '#application/auth/authenticator.js';
 import { DemoLoginPolicy } from '#application/auth/demo-login-policy.js';
@@ -31,7 +31,7 @@ import { TypeOrmAttachmentVersionRepository } from './persistence/repositories/t
 import { TypeOrmCommentRepository } from './persistence/repositories/typeorm-comment.repository.js';
 import { TypeOrmProjectMemberRepository } from './persistence/repositories/typeorm-project-member.repository.js';
 import { TypeOrmProjectRepository } from './persistence/repositories/typeorm-project.repository.js';
-import { TypeOrmTaskAttachmentRepository } from './persistence/repositories/typeorm-task-attachment.repository.js';
+import { TypeOrmAttachmentRepository } from './persistence/repositories/typeorm-attachment.repository.js';
 import { TypeOrmTaskRepository } from './persistence/repositories/typeorm-task.repository.js';
 import { TypeOrmUserRepository } from './persistence/repositories/typeorm-user.repository.js';
 import { TransactionalUnitOfWork } from './persistence/transactional-unit-of-work.js';
@@ -67,7 +67,7 @@ import { LocalFileStorage } from './storage/local-file-storage.js';
     { provide: ProjectRepository, useClass: TypeOrmProjectRepository },
     { provide: ProjectMemberRepository, useClass: TypeOrmProjectMemberRepository },
     { provide: TaskRepository, useClass: TypeOrmTaskRepository },
-    { provide: TaskAttachmentRepository, useClass: TypeOrmTaskAttachmentRepository },
+    { provide: AttachmentRepository, useClass: TypeOrmAttachmentRepository },
     { provide: AttachmentVersionRepository, useClass: TypeOrmAttachmentVersionRepository },
     { provide: CommentRepository, useClass: TypeOrmCommentRepository },
     { provide: FileStorage, useClass: LocalFileStorage },
@@ -82,7 +82,7 @@ import { LocalFileStorage } from './storage/local-file-storage.js';
     ProjectRepository,
     ProjectMemberRepository,
     TaskRepository,
-    TaskAttachmentRepository,
+    AttachmentRepository,
     AttachmentVersionRepository,
     CommentRepository,
     FileStorage,

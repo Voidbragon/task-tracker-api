@@ -3,38 +3,38 @@ import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adap
 import { Injectable } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import {
-  TaskAttachmentRepository,
-  type NewTaskAttachment,
-} from '#application/attachments/task-attachment.repository.js';
-import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
-import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+  AttachmentRepository,
+  type NewAttachment,
+} from '#application/attachments/attachment.repository.js';
+import type { Attachment } from '#domain/attachments/attachment.js';
+import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 
 @Injectable()
-export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
+export class TypeOrmAttachmentRepository extends AttachmentRepository {
   constructor(private readonly transactions: TransactionHost<TransactionalAdapterTypeOrm>) {
     super();
   }
 
-  private get attachments(): Repository<TaskAttachmentEntity> {
-    return this.transactions.tx.getRepository(TaskAttachmentEntity);
+  private get attachments(): Repository<AttachmentEntity> {
+    return this.transactions.tx.getRepository(AttachmentEntity);
   }
 
-  findById(id: string): Promise<TaskAttachment | null> {
+  findById(id: string): Promise<Attachment | null> {
     return this.attachments.findOneBy({ id });
   }
 
-  findByIdForUpdate(id: string): Promise<TaskAttachment | null> {
+  findByIdForUpdate(id: string): Promise<Attachment | null> {
     return this.attachments.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
   }
 
-  findByTask(taskId: string): Promise<TaskAttachment[]> {
+  findByTask(taskId: string): Promise<Attachment[]> {
     return this.attachments.find({
       where: { taskId },
       order: { createdAt: 'ASC', id: 'ASC' },
     });
   }
 
-  create(attachment: NewTaskAttachment): Promise<TaskAttachment> {
+  create(attachment: NewAttachment): Promise<Attachment> {
     return this.attachments.save(attachment);
   }
 

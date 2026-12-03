@@ -7,22 +7,22 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
+import type { Attachment } from '#domain/attachments/attachment.js';
 import { TaskEntity } from './task.entity.js';
 
-@Entity({ name: 'task_attachments' })
-@Index('task_attachments_task_id_created_at_index', ['taskId', 'createdAt'])
-export class TaskAttachmentEntity implements TaskAttachment {
+@Entity({ name: 'attachments' })
+@Index('attachments_task_id_created_at_index', ['taskId', 'createdAt'])
+export class AttachmentEntity implements Attachment {
   @PrimaryColumn({
     name: 'id',
     type: 'uuid',
     default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'task_attachments_pkey',
+    primaryKeyConstraintName: 'attachments_pkey',
   })
   id!: string;
 
   @Column({ name: 'task_id', type: 'uuid' })
-  @ForeignKey(() => TaskEntity, { name: 'task_attachments_task_id_foreign', onDelete: 'CASCADE' })
+  @ForeignKey(() => TaskEntity, { name: 'attachments_task_id_foreign', onDelete: 'CASCADE' })
   taskId!: string;
 
   @Column({ name: 'name', type: 'varchar', length: 255 })

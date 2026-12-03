@@ -66,7 +66,7 @@ describe('DemoDataSeeder', () => {
         return createHash('sha256').update(content).digest('hex');
       }),
     );
-    expect(versions).toHaveLength(demoData.taskAttachmentVersions.length);
+    expect(versions).toHaveLength(demoData.attachmentVersions.length);
     expect(checksums).toEqual(versions.map((version) => version.checksumSha256));
   });
 });

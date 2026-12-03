@@ -1,4 +1,4 @@
-export interface TaskAttachment {
+export interface Attachment {
   readonly id: string;
   readonly taskId: string;
   readonly name: string;

@@ -9,7 +9,7 @@ import {
 } from '#application/attachments/attachment-version.repository.js';
 import type { AttachmentVersion } from '#domain/attachments/attachment-version.js';
 import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
-import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 
 @Injectable()
@@ -47,7 +47,7 @@ export class TypeOrmAttachmentVersionRepository extends AttachmentVersionReposit
     const query = this.versions
       .createQueryBuilder('version')
       .select('version.storageKey', 'storageKey')
-      .innerJoin(TaskAttachmentEntity, 'attachment', 'attachment.id = version.attachmentId')
+      .innerJoin(AttachmentEntity, 'attachment', 'attachment.id = version.attachmentId')
       .innerJoin(TaskEntity, 'task', 'task.id = attachment.taskId');
     if ('projectId' in scope) {
       query.where('task.projectId = :projectId', scope);

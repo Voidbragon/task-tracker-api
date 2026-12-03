@@ -28,7 +28,7 @@ export class CreateAttachmentVersionsTable1796299200006 implements MigrationInte
           {
             name: 'attachment_versions_attachment_id_foreign',
             columnNames: ['attachment_id'],
-            referencedTableName: 'task_attachments',
+            referencedTableName: 'attachments',
             referencedColumnNames: ['id'],
             onDelete: 'CASCADE',
           },

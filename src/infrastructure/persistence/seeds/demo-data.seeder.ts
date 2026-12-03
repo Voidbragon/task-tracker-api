@@ -7,7 +7,7 @@ import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/at
 import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
 import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
-import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 import { demoData } from './demo-data.js';
@@ -19,12 +19,12 @@ export class DemoDataSeeder {
   ) {}
 
   async run(): Promise<void> {
-    const versions = demoData.taskAttachmentVersions.map(({ content, ...version }) => ({
+    const versions = demoData.attachmentVersions.map(({ content, ...version }) => ({
       ...version,
       sizeBytes: Buffer.byteLength(content),
       checksumSha256: createHash('sha256').update(content).digest('hex'),
     }));
-    for (const version of demoData.taskAttachmentVersions) {
+    for (const version of demoData.attachmentVersions) {
       await this.writeFile(version.storageKey, version.content);
     }
     await this.dataSource.transaction(async (manager) => {
@@ -32,7 +32,7 @@ export class DemoDataSeeder {
       await this.insertMissing(manager, ProjectEntity, demoData.projects);
       await this.insertMissing(manager, ProjectMemberEntity, demoData.projectMembers);
       await this.insertMissing(manager, TaskEntity, demoData.tasks);
-      await this.insertMissing(manager, TaskAttachmentEntity, demoData.taskAttachments);
+      await this.insertMissing(manager, AttachmentEntity, demoData.attachments);
       await this.insertMissing(manager, AttachmentVersionEntity, versions);
       await this.insertMissing(manager, CommentEntity, demoData.comments);
     });

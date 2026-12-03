@@ -45,7 +45,7 @@ export class ConstraintErrorsInterceptor implements NestInterceptor {
         ),
     ],
     [
-      'task_attachments_task_id_foreign',
+      'attachments_task_id_foreign',
       () => new ApplicationError(ErrorCode.TaskNotFound, 'The task does not exist'),
     ],
     [

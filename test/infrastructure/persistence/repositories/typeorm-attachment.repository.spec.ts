@@ -1,17 +1,17 @@
-import { TaskAttachmentRepository } from '#application/attachments/task-attachment.repository.js';
+import { AttachmentRepository } from '#application/attachments/attachment.repository.js';
 import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
 
-describe('TypeOrmTaskAttachmentRepository', () => {
+describe('TypeOrmAttachmentRepository', () => {
   let persistence: Persistence;
-  let attachments: TaskAttachmentRepository;
+  let attachments: AttachmentRepository;
   let factory: Factory;
 
   beforeAll(async () => {
     persistence = await startPersistence();
-    attachments = persistence.module.get(TaskAttachmentRepository);
+    attachments = persistence.module.get(AttachmentRepository);
     factory = new Factory(persistence.dataSource);
   });
 
@@ -37,7 +37,7 @@ describe('TypeOrmTaskAttachmentRepository', () => {
       attachments.create({ taskId: '019b0000-0000-7000-8000-00000000ffff', name: 'a.pdf' }),
     );
 
-    expect(constraint).toBe('task_attachments_task_id_foreign');
+    expect(constraint).toBe('attachments_task_id_foreign');
   });
 
   it('lists the attachments of one task, oldest first', async () => {

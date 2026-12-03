@@ -5,7 +5,7 @@ import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/at
 import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
 import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
-import { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 
@@ -86,10 +86,10 @@ export class Factory {
 
   attachment(
     task: TaskEntity,
-    overrides: Partial<TaskAttachmentEntity> = {},
-  ): Promise<TaskAttachmentEntity> {
+    overrides: Partial<AttachmentEntity> = {},
+  ): Promise<AttachmentEntity> {
     return this.dataSource.manager.save(
-      this.dataSource.manager.create(TaskAttachmentEntity, {
+      this.dataSource.manager.create(AttachmentEntity, {
         taskId: task.id,
         name: `drawing-${this.next()}.pdf`,
         ...overrides,
@@ -98,7 +98,7 @@ export class Factory {
   }
 
   version(
-    attachment: TaskAttachmentEntity,
+    attachment: AttachmentEntity,
     overrides: Partial<AttachmentVersionEntity> = {},
   ): Promise<AttachmentVersionEntity> {
     const number = this.next();

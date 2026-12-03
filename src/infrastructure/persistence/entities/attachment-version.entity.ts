@@ -13,7 +13,7 @@ import type {
   AttachmentMetadata,
   AttachmentVersion,
 } from '#domain/attachments/attachment-version.js';
-import { TaskAttachmentEntity } from './task-attachment.entity.js';
+import { AttachmentEntity } from './attachment.entity.js';
 import { UserEntity } from './user.entity.js';
 
 class BigIntAsNumber implements ValueTransformer {
@@ -44,7 +44,7 @@ export class AttachmentVersionEntity implements AttachmentVersion {
   id!: string;
 
   @Column({ name: 'attachment_id', type: 'uuid' })
-  @ForeignKey(() => TaskAttachmentEntity, {
+  @ForeignKey(() => AttachmentEntity, {
     name: 'attachment_versions_attachment_id_foreign',
     onDelete: 'CASCADE',
   })

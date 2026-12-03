@@ -2,7 +2,7 @@ import {
   AttachmentVersionRepository,
   type NewAttachmentVersion,
 } from '#application/attachments/attachment-version.repository.js';
-import type { TaskAttachmentEntity } from '#infrastructure/persistence/entities/task-attachment.entity.js';
+import type { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { violatedConstraintOf } from '../../../support/constraint-violation.js';
 import { Factory } from '../../../support/factory.js';
 import { emptyDatabase, startPersistence, type Persistence } from '../../../support/persistence.js';
@@ -14,7 +14,7 @@ describe('TypeOrmAttachmentVersionRepository', () => {
   let keys = 0;
 
   function upload(
-    attachment: Pick<TaskAttachmentEntity, 'id'>,
+    attachment: Pick<AttachmentEntity, 'id'>,
     overrides: Partial<NewAttachmentVersion> = {},
   ): NewAttachmentVersion {
     keys += 1;

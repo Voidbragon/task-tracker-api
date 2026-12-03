@@ -115,7 +115,7 @@ export const demoData = {
       dueDate: '2027-03-05',
     },
   ],
-  taskAttachments: [
+  attachments: [
     {
       id: attachments.loadCalculation,
       taskId: tasks.loadCalculation,
@@ -123,7 +123,7 @@ export const demoData = {
     },
     { id: attachments.deckPlate, taskId: tasks.deckDrawings, name: 'deck-plate.dxf' },
   ],
-  taskAttachmentVersions: [
+  attachmentVersions: [
     {
       id: '019b0000-0000-7000-8000-000000000311',
       attachmentId: attachments.loadCalculation,

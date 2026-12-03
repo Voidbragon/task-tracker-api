@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AttachmentVersion } from '#domain/attachments/attachment-version.js';
-import type { TaskAttachment } from '#domain/attachments/task-attachment.js';
+import type { Attachment } from '#domain/attachments/attachment.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
 import { ErrorCode } from '#application/common/error-code.js';
@@ -20,13 +20,13 @@ import type {
   UploadedFileData,
 } from './attachment.dto.js';
 import { FileStorage, type StoredFile } from './file-storage.js';
-import { TaskAttachmentRepository } from './task-attachment.repository.js';
+import { AttachmentRepository } from './attachment.repository.js';
 
 @Injectable()
 export class AttachmentService extends AbstractAttachmentService {
   constructor(
     private readonly unitOfWork: UnitOfWork,
-    private readonly attachments: TaskAttachmentRepository,
+    private readonly attachments: AttachmentRepository,
     private readonly versions: AttachmentVersionRepository,
     private readonly storage: FileStorage,
     private readonly files: AttachmentFiles,
@@ -119,7 +119,7 @@ export class AttachmentService extends AbstractAttachmentService {
     });
   }
 
-  private async attachmentOf(actor: Actor, attachmentId: string): Promise<TaskAttachment> {
+  private async attachmentOf(actor: Actor, attachmentId: string): Promise<Attachment> {
     const attachment = await this.attachments.findById(attachmentId);
     if (attachment === null) {
       throw this.notFound();
@@ -155,7 +155,7 @@ export class AttachmentService extends AbstractAttachmentService {
   }
 
   private toDto(
-    attachment: TaskAttachment,
+    attachment: Attachment,
     version: AttachmentVersion,
     users: UserSummaryLookup,
   ): AttachmentDto {
