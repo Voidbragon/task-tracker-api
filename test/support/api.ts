@@ -1,18 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { configureHttpApplication } from '../../src/api/configure-http-application.js';
 import { AppModule } from '../../src/app.module.js';
-import { Authenticator } from '../../src/application/auth/authenticator.js';
-import type { Actor } from '../../src/application/common/actor.js';
+import { AccessTokenIssuer } from '../../src/application/auth/access-token-issuer.js';
+import type { UserEntity } from '../../src/infrastructure/persistence/entities/user.entity.js';
 
 export type Api = INestApplication<App>;
 
-class SignedInAuthenticator extends Authenticator {
-  async authenticate(): Promise<Actor> {
-    return { userId: '019b0000-0000-7000-8000-000000000001' };
-  }
-}
+type Method = 'get' | 'post' | 'patch' | 'delete';
 
 export async function startApi(
   customize: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
@@ -25,6 +22,10 @@ export async function startApi(
   return app;
 }
 
-export function signedIn(builder: TestingModuleBuilder): TestingModuleBuilder {
-  return builder.overrideProvider(Authenticator).useClass(SignedInAuthenticator);
+export function as(api: Api, user: Pick<UserEntity, 'id'>) {
+  const token = api.get(AccessTokenIssuer).issue(user.id).token;
+  return (method: Method, path: string): request.Test => {
+    const server = request(api.getHttpServer());
+    return server[method](path).set('X-API-Version', '1').set('Authorization', `Bearer ${token}`);
+  };
 }
