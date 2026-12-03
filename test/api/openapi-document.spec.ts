@@ -43,7 +43,7 @@ function isDocumentedError(response: OperationResponse): boolean {
 }
 
 describe('OpenAPI document', () => {
-  const publicOperations = ['GET /api/v1/health'];
+  const publicOperations = ['GET /api/health'];
   let api: Api;
   let document: OpenAPIObject;
 
@@ -81,5 +81,17 @@ describe('OpenAPI document', () => {
     );
 
     expect(undocumented.map((entry) => entry.name)).toEqual([]);
+  });
+
+  it('asks for the version header on every operation except the public ones', () => {
+    const unversioned = operationsOf(document).filter((entry) => {
+      const parameters = entry.operation.parameters ?? [];
+      return !parameters.some(
+        (parameter) =>
+          'name' in parameter && parameter.in === 'header' && parameter.name === 'X-API-Version',
+      );
+    });
+
+    expect(unversioned.map((entry) => entry.name)).toEqual(publicOperations);
   });
 });

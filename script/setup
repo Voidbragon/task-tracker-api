@@ -6,5 +6,5 @@ set -eu
 ensure_env_file
 docker compose up --build --detach --wait app
 address=$(docker compose port app 3000)
-echo "API:        http://$address/api/v1"
+echo "API:        http://$address/api (header X-API-Version: 1)"
 echo "Swagger UI: http://$address/docs"

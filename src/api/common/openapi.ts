@@ -1,4 +1,4 @@
-import { applyDecorators, HttpStatus, type Type } from '@nestjs/common';
+import { applyDecorators, HttpStatus, SerializeOptions, type Type } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 import { ErrorCode } from '../../application/common/error-code.js';
 import { PageMeta } from './envelope.js';
@@ -11,10 +11,11 @@ interface DataResponseOptions {
   readonly isArray?: boolean;
 }
 
-export function ApiData(model: Type<unknown>, options: DataResponseOptions): MethodDecorator {
-  const item = { $ref: getSchemaPath(model) };
+export function ApiData(serializer: Type<unknown>, options: DataResponseOptions): MethodDecorator {
+  const item = { $ref: getSchemaPath(serializer) };
   return applyDecorators(
-    ApiExtraModels(model),
+    SerializedAs(serializer),
+    ApiExtraModels(serializer),
     ApiResponse({
       status: options.status ?? HttpStatus.OK,
       description: options.description,
@@ -27,9 +28,10 @@ export function ApiData(model: Type<unknown>, options: DataResponseOptions): Met
   );
 }
 
-export function ApiPage(model: Type<unknown>, description: string): MethodDecorator {
+export function ApiPage(serializer: Type<unknown>, description: string): MethodDecorator {
   return applyDecorators(
-    ApiExtraModels(model, PageMeta),
+    SerializedAs(serializer),
+    ApiExtraModels(serializer, PageMeta),
     ApiResponse({
       status: HttpStatus.OK,
       description,
@@ -37,12 +39,16 @@ export function ApiPage(model: Type<unknown>, description: string): MethodDecora
         type: 'object',
         required: ['data', 'meta'],
         properties: {
-          data: { type: 'array', items: { $ref: getSchemaPath(model) } },
+          data: { type: 'array', items: { $ref: getSchemaPath(serializer) } },
           meta: { $ref: getSchemaPath(PageMeta) },
         },
       },
     }),
   );
+}
+
+function SerializedAs(serializer: Type<unknown>): MethodDecorator {
+  return SerializeOptions({ type: serializer, excludeExtraneousValues: true });
 }
 
 export function ApiErrors(...codes: ErrorCode[]): MethodDecorator & ClassDecorator {

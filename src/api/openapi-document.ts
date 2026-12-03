@@ -7,33 +7,75 @@ tasks with a status, an assignee and a deadline, and a task carries file attachm
 
 ## Connecting
 
-- Every path starts with \`/api/v1\`. Requests and responses are JSON, except the file upload,
+- Every path starts with \`/api\`. Requests and responses are JSON, except the file upload,
   which is \`multipart/form-data\`.
-- Every endpoint except \`GET /api/v1/health\` needs the header
+- The version of the API travels in the header \`X-API-Version: 1\`, not in the path. Every
+  endpoint except \`GET /api/health\` needs it; without it, or with a version that does not
+  exist, the answer is \`404 ROUTE_NOT_FOUND\`.
+- Every endpoint except \`GET /api/health\` needs the header
   \`Authorization: Bearer <access token>\` (a JWT). Without it the answer is \`401 UNAUTHENTICATED\`.
 - Ids are UUID strings. Timestamps are ISO 8601 in UTC (\`2026-12-03T10:15:30.000Z\`).
   A deadline is a calendar date without time (\`2027-01-15\`).
 
 ## Responses
 
-A successful answer wraps the payload in \`data\`; a list that is paged adds \`meta\`:
+A successful answer wraps the payload in \`data\`:
 
 \`\`\`json
-{ "data": [{ "id": "019b0000-0000-7000-8000-000000000201", "title": "..." }],
-  "meta": { "page": 1, "perPage": 20, "total": 57 } }
+{
+  "data": {
+    "id": "019b0000-0000-7000-8000-000000000201",
+    "title": "Verify the live load calculation for the main span"
+  }
+}
+\`\`\`
+
+A paged list adds \`meta\`:
+
+\`\`\`json
+{
+  "data": [
+    {
+      "id": "019b0000-0000-7000-8000-000000000201",
+      "title": "Verify the live load calculation for the main span"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "perPage": 20,
+    "total": 57
+  }
+}
 \`\`\`
 
 Paged lists take \`page\` (from 1) and \`perPage\` (1-100, default 20). A successful \`DELETE\`
 answers \`204\` with an empty body.
 
+## Access
+
+A user sees only the projects they are a member of, with the tasks, attachments and comments
+inside them. Anything else answers \`404\`, the same as an id that does not exist. \`403 FORBIDDEN\`
+means the user is a member, but the action needs another role; each endpoint says who may call it.
+
 ## Errors
 
 Every failure has the same shape. Branch on \`error.code\`, which never changes; \`error.message\`
-is for people and may be reworded.
+is for people and may be reworded. \`error.details\` is present only for \`VALIDATION_FAILED\` and
+lists the rejected fields.
 
 \`\`\`json
-{ "error": { "code": "VALIDATION_FAILED", "message": "Request validation failed",
-             "details": [{ "field": "title", "messages": ["title should not be empty"] }] } }
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "Request validation failed",
+    "details": [
+      {
+        "field": "title",
+        "messages": ["title should not be empty"]
+      }
+    ]
+  }
+}
 \`\`\`
 
 Each endpoint lists the codes it can answer. Any endpoint may also answer \`400 BAD_REQUEST\`
@@ -41,9 +83,9 @@ Each endpoint lists the codes it can answer. Any endpoint may also answer \`400 
 
 ## Status of the implementation
 
-This build publishes the contract only. Token verification and the business logic behind the
-endpoints are not implemented, so a request that passes the checks above answers
-\`501 NOT_IMPLEMENTED\` in the error shape.
+This build publishes the contract only. Token verification is not implemented: a request that
+carries a token answers \`501 NOT_IMPLEMENTED\` in the error shape before its body is looked at.
+The access token is issued by the sign-in service of the product, which is outside this API.
 `;
 
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
