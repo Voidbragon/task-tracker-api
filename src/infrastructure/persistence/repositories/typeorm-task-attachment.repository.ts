@@ -40,9 +40,15 @@ export class TypeOrmTaskAttachmentRepository extends TaskAttachmentRepository {
   }
 
   create(attachment: NewTaskAttachment): Promise<TaskAttachment> {
-    return withConstraintErrors(this.constraintErrors, () =>
-      this.attachments.save(this.attachments.create(attachment)),
-    );
+    return withConstraintErrors(this.constraintErrors, async () => {
+      const latestVersion = await this.attachments.maximum('version', {
+        taskId: attachment.taskId,
+        slug: attachment.slug,
+      });
+      return this.attachments.save(
+        this.attachments.create({ ...attachment, version: (latestVersion ?? 0) + 1 }),
+      );
+    });
   }
 
   async delete(id: string): Promise<boolean> {

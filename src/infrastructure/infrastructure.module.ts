@@ -19,7 +19,7 @@ import { TypeOrmTaskCommentRepository } from './persistence/repositories/typeorm
 import { TypeOrmTaskRepository } from './persistence/repositories/typeorm-task.repository.js';
 import { TypeOrmUserRepository } from './persistence/repositories/typeorm-user.repository.js';
 import { TypeOrmUnitOfWork } from './persistence/typeorm-unit-of-work.js';
-import { DiscardingFileStorage } from './storage/discarding-file-storage.js';
+import { LocalFileStorage } from './storage/local-file-storage.js';
 
 @Global()
 @Module({
@@ -38,7 +38,7 @@ import { DiscardingFileStorage } from './storage/discarding-file-storage.js';
     { provide: TaskRepository, useClass: TypeOrmTaskRepository },
     { provide: TaskAttachmentRepository, useClass: TypeOrmTaskAttachmentRepository },
     { provide: TaskCommentRepository, useClass: TypeOrmTaskCommentRepository },
-    { provide: FileStorage, useClass: DiscardingFileStorage },
+    { provide: FileStorage, useClass: LocalFileStorage },
     { provide: ReadinessProbe, useClass: DatabaseReadinessProbe },
   ],
   exports: [

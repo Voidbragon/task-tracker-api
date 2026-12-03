@@ -1,12 +1,14 @@
-import type { TaskAttachment } from '../../domain/attachments/task-attachment.js';
+import type {
+  TaskAttachment,
+  TaskAttachmentMetaData,
+} from '../../domain/attachments/task-attachment.js';
 
 export interface NewTaskAttachment {
   readonly taskId: string;
   readonly uploadedById: string | null;
-  readonly fileName: string;
-  readonly contentType: string;
-  readonly sizeBytes: number;
-  readonly storageKey: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly metaData: TaskAttachmentMetaData;
 }
 
 export abstract class TaskAttachmentRepository {

@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { AppConfig } from './app.config.js';
 import { DatabaseConfig } from './database.config.js';
 import { loadEnvironment } from './environment.js';
+import { StorageConfig } from './storage.config.js';
 
 @Global()
 @Module({
@@ -11,7 +12,11 @@ import { loadEnvironment } from './environment.js';
       provide: DatabaseConfig,
       useFactory: () => DatabaseConfig.fromEnvironment(loadEnvironment()),
     },
+    {
+      provide: StorageConfig,
+      useFactory: () => StorageConfig.fromEnvironment(loadEnvironment()),
+    },
   ],
-  exports: [AppConfig, DatabaseConfig],
+  exports: [AppConfig, DatabaseConfig, StorageConfig],
 })
 export class ConfigurationModule {}

@@ -15,10 +15,10 @@ export class CreateTaskAttachmentsTable1796299200004 implements MigrationInterfa
           },
           { name: 'task_id', type: 'uuid' },
           { name: 'uploaded_by_id', type: 'uuid', isNullable: true },
-          { name: 'file_name', type: 'varchar', length: '255' },
-          { name: 'content_type', type: 'varchar', length: '255' },
-          { name: 'size_bytes', type: 'bigint' },
-          { name: 'storage_key', type: 'varchar', length: '1024' },
+          { name: 'name', type: 'varchar', length: '255' },
+          { name: 'slug', type: 'varchar', length: '255' },
+          { name: 'version', type: 'integer', default: 1 },
+          { name: 'meta_data', type: 'jsonb', default: "'{}'" },
           { name: 'created_at', type: 'timestamptz', default: 'now()' },
         ],
         foreignKeys: [
@@ -37,12 +37,13 @@ export class CreateTaskAttachmentsTable1796299200004 implements MigrationInterfa
             onDelete: 'SET NULL',
           },
         ],
-        uniques: [{ name: 'task_attachments_storage_key_unique', columnNames: ['storage_key'] }],
-        checks: [
-          { name: 'task_attachments_file_name_check', expression: "btrim(file_name) <> ''" },
-          { name: 'task_attachments_content_type_check', expression: "btrim(content_type) <> ''" },
-          { name: 'task_attachments_size_bytes_check', expression: 'size_bytes > 0' },
+        uniques: [
+          {
+            name: 'task_attachments_task_id_slug_version_unique',
+            columnNames: ['task_id', 'slug', 'version'],
+          },
         ],
+        checks: [{ name: 'task_attachments_version_check', expression: 'version > 0' }],
         indices: [
           {
             name: 'task_attachments_task_id_created_at_index',

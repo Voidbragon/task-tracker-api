@@ -8,15 +8,16 @@ import {
   PrimaryColumn,
   Unique,
 } from 'typeorm';
-import type { TaskAttachment } from '../../../domain/attachments/task-attachment.js';
+import type {
+  TaskAttachment,
+  TaskAttachmentMetaData,
+} from '../../../domain/attachments/task-attachment.js';
 import { TaskEntity } from './task.entity.js';
 import { UserEntity } from './user.entity.js';
 
 @Entity({ name: 'task_attachments' })
-@Unique('task_attachments_storage_key_unique', ['storageKey'])
-@Check('task_attachments_file_name_check', "btrim(file_name) <> ''")
-@Check('task_attachments_content_type_check', "btrim(content_type) <> ''")
-@Check('task_attachments_size_bytes_check', 'size_bytes > 0')
+@Unique('task_attachments_task_id_slug_version_unique', ['taskId', 'slug', 'version'])
+@Check('task_attachments_version_check', 'version > 0')
 @Index('task_attachments_task_id_created_at_index', ['taskId', 'createdAt'])
 @Index('task_attachments_uploaded_by_id_index', ['uploadedById'])
 export class TaskAttachmentEntity implements TaskAttachment {
@@ -39,21 +40,17 @@ export class TaskAttachmentEntity implements TaskAttachment {
   })
   uploadedById!: string | null;
 
-  @Column({ name: 'file_name', type: 'varchar', length: 255 })
-  fileName!: string;
+  @Column({ name: 'name', type: 'varchar', length: 255 })
+  name!: string;
 
-  @Column({ name: 'content_type', type: 'varchar', length: 255 })
-  contentType!: string;
+  @Column({ name: 'slug', type: 'varchar', length: 255 })
+  slug!: string;
 
-  @Column({
-    name: 'size_bytes',
-    type: 'bigint',
-    transformer: { to: (value: number) => value, from: (value: string) => Number(value) },
-  })
-  sizeBytes!: number;
+  @Column({ name: 'version', type: 'integer', default: 1 })
+  version!: number;
 
-  @Column({ name: 'storage_key', type: 'varchar', length: 1024 })
-  storageKey!: string;
+  @Column({ name: 'meta_data', type: 'jsonb', default: {} })
+  metaData!: TaskAttachmentMetaData;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

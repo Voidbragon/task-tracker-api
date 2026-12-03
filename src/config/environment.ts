@@ -7,6 +7,7 @@ const environmentSchema = z.object({
   CORS_ORIGINS: z.string().default(''),
   SWAGGER_ENABLED: flag.default(false),
   ATTACHMENT_MAX_SIZE_BYTES: z.coerce.number().int().positive().default(26_214_400),
+  STORAGE_PATH: z.string().min(1).default('storage'),
   DATABASE_HOST: z.string().min(1),
   DATABASE_PORT: z.coerce.number().int().min(1).max(65535).default(5432),
   DATABASE_NAME: z.string().min(1),

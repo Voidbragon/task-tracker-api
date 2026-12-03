@@ -95,10 +95,13 @@ export class Factory {
       this.dataSource.manager.create(TaskAttachmentEntity, {
         taskId: task.id,
         uploadedById: null,
-        fileName: `drawing-${number}.pdf`,
-        contentType: 'application/pdf',
-        sizeBytes: 1024,
-        storageKey: `tasks/${task.id}/drawing-${number}.pdf`,
+        name: `drawing-${number}.pdf`,
+        slug: `drawing-${number}-pdf`,
+        metaData: {
+          contentType: 'application/pdf',
+          sizeBytes: 1024,
+          storageKey: `tasks/${task.id}/drawing-${number}-pdf/1`,
+        },
         ...overrides,
       }),
     );
