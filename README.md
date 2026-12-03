@@ -119,66 +119,40 @@ container, where `src` and `test` are mounted. The tests run against a real Post
 
 ## Architecture
 
-Clean Architecture in four layers; a layer imports only the layers listed for it.
+Clean Architecture: dependencies point inwards, and the linter rejects an import that points
+the other way (`.oxlintrc.json`). `src/app.module.ts` wires the layers together.
 
-| Layer | Folder | Holds | May import |
-| --- | --- | --- | --- |
-| Domain | `src/domain` | Entities and their enumerations | nothing |
-| Application | `src/application` | Service contracts, DTOs, repository, storage and unit-of-work ports, error codes | domain |
-| Infrastructure | `src/infrastructure` | TypeORM entities, repositories, migrations, seed, file storage, JWT | application, domain |
-| API | `src/api` | Controllers, request DTOs, response serializers, validation, error mapping, OpenAPI | application, domain |
-| Config | `src/config` | Environment schema and typed settings | nothing |
+```mermaid
+flowchart LR
+  api["<b>API</b> · src/api<br/>controllers, request DTOs, serializers"]
+  infrastructure["<b>Infrastructure</b> · src/infrastructure<br/>TypeORM, migrations, JWT, file storage"]
+  application["<b>Application</b> · src/application<br/>services, ports, error codes"]
+  domain["<b>Domain</b> · src/domain<br/>entities"]
+  config["<b>Config</b> · src/config<br/>validated environment"]
+  api --> application
+  infrastructure --> application
+  application --> domain
+  api --> config
+  infrastructure --> config
+```
 
-`src/app.module.ts` is the composition root. `src/config` validates the environment at start and
-stops the process with the list of invalid keys; infrastructure and API read their settings from
-it. Each layer has one Nest module, so `@nestjs/common` is the only package the application
-layer imports.
-
-- **Dependency rule.** The linter rejects an import that crosses a layer in the wrong
-  direction (`.oxlintrc.json`), so the table above is checked on every run of `script/check`.
-- **Contracts.** A service or a repository contract is an abstract class. It is the type the
-  consumer depends on and the injection token at once, so no string tokens are needed.
-- **Use cases.** Each service contract `Abstract*Service` is bound in `application.module.ts`
-  to its implementation `*Service`; controllers depend on the contract only. Membership and role checks live in `ProjectAccess`; a
-  project, task, attachment or comment the user cannot see answers `404`, not `403`, so its
-  existence does not leak. Controllers only validate, call the contract and wrap the result.
-- **Persistence model.** TypeORM entities live in the infrastructure layer and implement the
-  domain interfaces, so the compiler keeps the two in step and the domain stays free of
-  decorators. An entity declares its whole table: columns, keys, constraints and indexes.
-- **Transactions.** The application layer owns the boundary through the `UnitOfWork` port:
-  repository calls made inside `unitOfWork.run(...)` commit or roll back together. The
-  implementation delegates to `@nestjs-cls/transactional` with its TypeORM adapter; every
-  repository takes its entity manager from `TransactionHost.tx`, so a repository method has no
-  transaction parameter and a create is a plain `save(payload)`.
-- **Constraint errors.** Repositories let the database refuse what it guards (a taken project
-  key, an assignee outside the project), so concurrent requests cannot both pass. The global
-  `ConstraintErrorsInterceptor` maps the violated constraint name to an application error with
-  a stable code; the exception filter turns it into the HTTP answer.
-- **Rules the schema cannot hold.** "A project keeps at least one owner" spans rows, so it is
-  a use-case check inside a unit of work that first calls `ProjectRepository.findByIdForUpdate`:
-  the row lock makes membership changes of one project run one at a time.
-- **Authentication.** JWT Bearer, HS256 only, signed and verified by `@nestjs/jwt`.
-  `BearerAuthGuard` hands the token to the `Authenticator` port; `JwtAuthenticator` checks the
-  signature and the expiry and that the user still exists. Users have no passwords in this
-  task, so tokens come from the demo sign-in, which a deployment turns off.
-- **Files.** Multer streams an upload to `storage/tmp`, so a file is never held in memory.
-  The use case hands the staged file to the `FileStorage` port; `LocalFileStorage` streams it
-  to `storage/attachments/<key>` under a new random key and computes its SHA-256 on the way.
-  The row is written after the file; if it fails, the file is removed. Deleting an
-  attachment, a task or a project removes the files of all their versions. The staged file is
-  removed when the request ends, whatever its outcome.
-- **Responses.** A controller returns what the service gave it, a DTO or a `Page`.
-  `@Serialize(Serializer)` / `@SerializePage(Serializer)` name the response class;
-  `ResponseSerializerInterceptor` wraps the result in `{ data }` or `{ data, meta }`, turns it
-  into that class and drops every field the class does not expose. The same class is the
-  response schema in OpenAPI, so the documented shape and the sent one cannot differ.
-  Request DTOs describe and clean the input.
-- **Imports.** A module outside the importer's folder is imported by its path from `src`:
-  `#application/...`, `#domain/...`. The alias is a Node subpath import in `package.json`;
-  TypeScript and Vitest resolve it to `src` through the `source` condition, Node to `dist`.
-- **API surface.** A success is `{ data }` or `{ data, meta }`, a failure is
-  `{ error: { code, message, details } }`. `error-catalog.ts` maps every error code to its
-  HTTP status and to the description shown in Swagger.
+- **Contracts.** A service or a repository is an abstract class: the type its consumer depends
+  on and its injection token at once (`Abstract*Service` → `*Service`).
+- **Controllers.** Validate, call the service, return its result. `@Serialize` names the
+  response class; an interceptor wraps it in `{ data }` or `{ data, meta }`.
+- **Access.** `ProjectAccess` checks membership and role. What a user cannot see answers `404`,
+  not `403`, so its existence does not leak.
+- **Transactions.** The `UnitOfWork` port runs on `@nestjs-cls/transactional`; repositories take
+  the entity manager from `TransactionHost`.
+- **Integrity.** The database guards what it can, and `ConstraintErrorsInterceptor` maps a
+  violated constraint to an error code. "A project keeps an owner" is checked under a row lock.
+- **Auth.** JWT Bearer, HS256, `@nestjs/jwt`. Tokens come from the demo sign-in.
+- **Files.** An upload streams to disk, never to memory, and is stored under a random key with
+  its SHA-256. Deleting a row removes its files.
+- **Errors.** One shape, `{ error: { code, message, details } }`; `error-catalog.ts` maps each
+  code to its HTTP status and its Swagger description.
+- **Imports.** `#application/...` is a Node subpath import (`package.json`): `src` for
+  TypeScript and Vitest through the `source` condition, `dist` for Node.
 
 ### Database
 
@@ -189,39 +163,20 @@ erDiagram
   projects ||--o{ tasks : contains
   project_members |o--o{ tasks : "is assigned"
   users |o--o{ tasks : created
-  tasks ||--o{ task_attachments : carries
-  task_attachments ||--|{ attachment_versions : "has versions"
+  tasks ||--o{ attachments : carries
+  attachments ||--|{ attachment_versions : "has versions"
   tasks ||--o{ comments : "is discussed in"
   users |o--o{ attachment_versions : uploaded
   users |o--o{ comments : wrote
 ```
 
-- **Keys.** UUIDv7 generated by PostgreSQL 18 (`uuidv7()`): safe to expose in URLs and
-  ordered by creation time, which keeps index inserts local.
-- **Assignee.** `tasks (project_id, assignee_id)` references
-  `project_members (project_id, user_id)`, so a task can be assigned only to a member of its
-  own project. Removing a member runs `ON DELETE SET NULL (assignee_id)`: the tasks stay and
-  become unassigned.
-- **Delete behaviour.** Rows that mean nothing without their parent cascade (members, tasks,
-  attachments and comments of a project). Author columns (`created_by_id`, `author_id`,
-  `uploaded_by_id`) are set to null, so history survives a deleted account.
-- **Attachments.** A document and its revisions: `task_attachments` is the document of a task,
-  `attachment_versions` holds one immutable row per upload, numbered from 1 and unique as
-  `(attachment_id, version)`. Properties every file has are typed columns with checks:
-  `original_name`, `content_type`, `size_bytes bigint > 0`, `checksum_sha256` (64 hex digits),
-  `storage_key` (unique). Properties that differ between files (sheet, revision, scale) go to
-  `metadata jsonb`, checked to be an object, so they need no migration. A new version locks the
-  attachment row, so two concurrent uploads cannot take the same number.
-- **Input cleanliness.** Trimming and non-blank rules are the job of the request DTOs. The
-  database checks only what protects integrity: value sets, the project key format, a
-  lower-case e-mail behind its unique constraint.
-- **Status and role.** `varchar` with a `CHECK` listing the values, not a native enum: a row
-  reads without the application and changing the set is an ordinary migration.
-- **Deadline.** A `date`, because a deadline is a calendar day and has no time zone.
-- **Indexes.** One per foreign key and per list query: tasks by `(project_id, due_date, id)`
-  for the default list, `(project_id, status, due_date)` and `(project_id, assignee_id)` for
-  the filters; attachments and comments by `(task_id, created_at)`.
-- **Migrations.** One per table, written with the TypeORM `Table` API and explicit constraint
-  names (`<table>_<columns>_<kind>`); `synchronize` is off. A test fails when the migrated
-  schema and the entities disagree on a column, a key, an index or a constraint name. The
-  seeder is idempotent.
+- **Keys.** UUIDv7 from PostgreSQL 18 (`uuidv7()`): safe in URLs and ordered by time.
+- **Assignee.** `tasks (project_id, assignee_id)` references `project_members`, so only a member
+  of the same project can be assigned. Removing a member unassigns their tasks.
+- **Deletes.** Children cascade with their parent; author columns become null, so history
+  outlives an account.
+- **Attachments.** `attachments` is a document of a task, `attachment_versions` its immutable
+  uploads numbered from 1. Extras that differ per file go to `metadata jsonb`.
+- **Types.** Status and role are `varchar` with a `CHECK`; a deadline is a `date`.
+- **Migrations.** One per table, constraint names `<table>_<columns>_<kind>`, `synchronize` off.
+  A test fails when the migrated schema and the entities disagree.
