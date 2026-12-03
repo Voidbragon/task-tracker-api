@@ -15,7 +15,7 @@ export class HealthController {
   @ApiOperation({
     summary: 'Check that the API can serve requests',
     description:
-      'Public and unversioned: needs neither a token nor the version header. Answers 200 once the API is up and its database is reachable.',
+      'Public: needs no token and no version header. Answers 200 once the database is reachable.',
   })
   @Serialize(HealthSerializer, { description: 'The API is ready' })
   @ApiErrors(ErrorCode.ServiceUnavailable)

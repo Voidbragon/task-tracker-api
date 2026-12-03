@@ -91,8 +91,10 @@ export class ProjectMembersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove a user from a project',
-    description:
-      'Tasks assigned to the user stay in the project and become unassigned. Owners only; a member may also remove themselves.',
+    description: [
+      'Tasks assigned to the user stay in the project and become unassigned.',
+      'Owners only; a member may also remove themselves.',
+    ].join(' '),
   })
   @ApiNoContentResponse({ description: 'The user is no longer a member' })
   @ApiErrors(

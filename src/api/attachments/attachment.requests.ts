@@ -52,7 +52,7 @@ export class UploadAttachmentRequest {
     maxLength: 4000,
     example: '{"sheet":"S-04","revision":"B","scale":"1:50"}',
     description:
-      'Free-form properties of this version as a JSON object, for example the sheet number or the revision letter',
+      'Properties of this version as a JSON object, such as the sheet number or the revision',
   })
   metadata?: string;
 }

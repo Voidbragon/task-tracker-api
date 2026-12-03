@@ -40,8 +40,10 @@ export class TasksController {
   @Get('projects/:projectId/tasks')
   @ApiOperation({
     summary: 'List the tasks of a project',
-    description:
-      'Sorted by deadline, earliest first; tasks without a deadline come last. Filters combine with AND.',
+    description: [
+      'Sorted by deadline, earliest first; tasks without a deadline come last.',
+      'Filters combine with AND.',
+    ].join(' '),
   })
   @SerializePage(TaskSerializer, 'A page of tasks')
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.ProjectNotFound)
@@ -57,7 +59,7 @@ export class TasksController {
   @ApiOperation({
     summary: 'Create a task in a project',
     description:
-      'Any project member may create a task. It starts in the `todo` status; the current user is recorded as creator.',
+      'Any member may create a task. It starts as `todo` with the current user as its creator.',
   })
   @Serialize(TaskSerializer, { status: HttpStatus.CREATED, description: 'The created task' })
   @ApiErrors(
@@ -87,8 +89,11 @@ export class TasksController {
   @Patch('tasks/:taskId')
   @ApiOperation({
     summary: 'Update a task',
-    description:
-      'Partial update: only the fields present in the body change. Use it to move a task between statuses, reassign it or change its deadline. Any project member may update a task.',
+    description: [
+      'Partial update: only the fields present in the body change.',
+      'Use it to move a task between statuses, reassign it or change its deadline.',
+      'Any project member may update a task.',
+    ].join(' '),
   })
   @Serialize(TaskSerializer, { description: 'The updated task' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.TaskNotFound, ErrorCode.AssigneeNotProjectMember)

@@ -19,8 +19,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Get an access token for a seeded user',
-    description:
-      'Demo sign-in by email only, for trying the API; a deployment turns it off with `DEMO_LOGIN_ENABLED=false`. Seeded users: `olena.kovalenko@example.com` (owner of BRIDGE), `taras.melnyk@example.com` (owner of HVAC), `iryna.bondar@example.com` (member of BRIDGE).',
+    description: [
+      'Demo sign-in by email only; a deployment turns it off with `DEMO_LOGIN_ENABLED=false`.',
+      '',
+      'Seeded users:',
+      '- `olena.kovalenko@example.com` - owner of BRIDGE',
+      '- `taras.melnyk@example.com` - owner of HVAC',
+      '- `iryna.bondar@example.com` - member of BRIDGE',
+    ].join('\n'),
   })
   @Serialize(AccessTokenSerializer, { description: 'A signed access token' })
   @ApiErrors(ErrorCode.ValidationFailed, ErrorCode.Forbidden, ErrorCode.UserNotFound)

@@ -53,7 +53,7 @@ export class CreateProjectRequest implements CreateProjectData {
     example: 'BRIDGE',
     pattern: '^[A-Z][A-Z0-9]{1,9}$',
     description:
-      'Unique short key: 2-10 upper-case Latin letters or digits, starting with a letter. Cannot be changed later.',
+      'Unique key: 2-10 upper-case Latin letters or digits, starting with a letter; never changes',
   })
   @Trim()
   @Matches(/^[A-Z][A-Z0-9]{1,9}$/, {

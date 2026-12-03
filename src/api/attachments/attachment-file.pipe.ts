@@ -22,7 +22,7 @@ class FileNameLengthValidator extends FileValidator<LengthLimit> {
   }
 
   buildErrorMessage(): string {
-    return `file name must be shorter than or equal to ${this.validationOptions.maxLength} characters`;
+    return `file name must be at most ${this.validationOptions.maxLength} characters`;
   }
 }
 
@@ -32,7 +32,7 @@ class ContentTypeLengthValidator extends FileValidator<LengthLimit> {
   }
 
   buildErrorMessage(): string {
-    return `file content type must be shorter than or equal to ${this.validationOptions.maxLength} characters`;
+    return `file content type must be at most ${this.validationOptions.maxLength} characters`;
   }
 }
 

@@ -70,8 +70,12 @@ export class AttachmentsController {
   @UseInterceptors(AttachmentUploadInterceptor)
   @ApiOperation({
     summary: 'Attach a new file to a task',
-    description:
-      'Creates an attachment with the file as its version 1. Send `multipart/form-data` with the file in the `file` field and, optionally, a JSON object in `metadata`. The file must not be empty, its name is at most 255 characters, and the size limit is 25 MB unless the deployment sets another one. To replace a file with a newer revision, upload it to `POST /attachments/{attachmentId}/versions` instead.',
+    description: [
+      'Creates an attachment with the file as its version 1.',
+      'Send `multipart/form-data`: the file in `file`, optionally a JSON object in `metadata`.',
+      'A file must not be empty, its name is at most 255 characters, the default limit is 25 MB.',
+      'To add a newer revision of a file, use `POST /attachments/{attachmentId}/versions`.',
+    ].join(' '),
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: UploadAttachmentRequest })
