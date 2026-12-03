@@ -12,7 +12,7 @@ tasks with a status, an assignee and a deadline, and a task carries file attachm
 - The version of the API travels in the header \`X-API-Version: 1\`, not in the path. Every
   endpoint except \`GET /api/health\` needs it; without it, or with a version that does not
   exist, the answer is \`404 ROUTE_NOT_FOUND\`.
-- Every endpoint except \`GET /api/health\` needs the header
+- Every endpoint except \`GET /api/health\` and the sign-in needs the header
   \`Authorization: Bearer <access token>\` (a JWT). Without it the answer is \`401 UNAUTHENTICATED\`.
 - Ids are UUID strings. Timestamps are ISO 8601 in UTC (\`2026-12-03T10:15:30.000Z\`).
   A deadline is a calendar date without time (\`2027-01-15\`).
@@ -81,11 +81,11 @@ lists the rejected fields.
 Each endpoint lists the codes it can answer. Any endpoint may also answer \`400 BAD_REQUEST\`
 (a body that is not valid JSON), \`500 INTERNAL_ERROR\` and \`503 SERVICE_UNAVAILABLE\`.
 
-## Status of the implementation
+## Signing in
 
-This build publishes the contract only. Token verification is not implemented: a request that
-carries a token answers \`501 NOT_IMPLEMENTED\` in the error shape before its body is looked at.
-The access token is issued by the sign-in service of the product, which is outside this API.
+Call \`POST /api/auth/demo-login\` with the email of a seeded user, press **Authorize** and paste
+\`data.accessToken\`. The token expires after an hour by default;
+then every call answers \`401 UNAUTHENTICATED\` until a new one is taken.
 `;
 
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
@@ -99,6 +99,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
       bearerFormat: 'JWT',
       description: 'Access token of the signed-in user',
     })
+    .addTag('Auth', 'Access tokens for trying the API')
     .addTag('Projects', 'Projects the current user works in')
     .addTag('Project members', 'Who works in a project and in which role')
     .addTag('Tasks', 'Tasks of a project: status, assignee, deadline')
