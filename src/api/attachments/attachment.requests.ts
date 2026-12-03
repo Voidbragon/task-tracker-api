@@ -1,26 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsJSON, IsOptional, IsUUID, MaxLength, Min, ValidateBy } from 'class-validator';
-
-function IsJsonObject(): PropertyDecorator {
-  return ValidateBy({
-    name: 'isJsonObject',
-    validator: {
-      validate: (value: unknown) => {
-        if (typeof value !== 'string') {
-          return false;
-        }
-        try {
-          const parsed: unknown = JSON.parse(value);
-          return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed);
-        } catch {
-          return false;
-        }
-      },
-      defaultMessage: () => '$property must be a JSON object',
-    },
-  });
-}
+import { IsInt, IsJSON, IsOptional, IsUUID, MaxLength, Min } from 'class-validator';
+import { IsJsonObject } from '#api/common/input-rules.js';
 
 export class TaskAttachmentsParams {
   @ApiProperty({ format: 'uuid', description: 'Task id' })
