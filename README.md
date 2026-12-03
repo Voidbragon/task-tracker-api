@@ -169,5 +169,7 @@ erDiagram
 - **Attachments.** `attachments` is a document of a task, `attachment_versions` its immutable
   uploads numbered from 1. Extras that differ per file go to `metadata jsonb`.
 - **Types.** Status and role are `varchar` with a `CHECK`; a deadline is a `date`.
-- **Migrations.** One per table, constraint names `<table>_<columns>_<kind>`, `synchronize` off.
-  A test fails when the migrated schema and the entities disagree.
+- **Naming.** `SnakeCaseNamingStrategy` derives column, key and index names
+  (`<table>_<columns>_<kind>`), so entities carry none; migrations spell them out.
+- **Migrations.** One per table, `synchronize` off. A test fails when the migrated schema and
+  the entities disagree on a column, a key, an index or a constraint name.

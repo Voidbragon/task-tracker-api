@@ -13,35 +13,24 @@ import { ProjectRole } from '#domain/projects/project-role.js';
 import { ProjectEntity } from './project.entity.js';
 import { UserEntity } from './user.entity.js';
 
-@Entity({ name: 'project_members' })
+@Entity('project_members')
 @Check('project_members_role_check', "role IN ('owner', 'member')")
-@Index('project_members_user_id_index', ['userId'])
+@Index(['userId'])
 export class ProjectMemberEntity implements ProjectMember {
-  @PrimaryColumn({
-    name: 'project_id',
-    type: 'uuid',
-    primaryKeyConstraintName: 'project_members_pkey',
-  })
-  @ForeignKey(() => ProjectEntity, {
-    name: 'project_members_project_id_foreign',
-    onDelete: 'CASCADE',
-  })
+  @PrimaryColumn({ type: 'uuid' })
+  @ForeignKey(() => ProjectEntity, { onDelete: 'CASCADE' })
   projectId!: string;
 
-  @PrimaryColumn({
-    name: 'user_id',
-    type: 'uuid',
-    primaryKeyConstraintName: 'project_members_pkey',
-  })
-  @ForeignKey(() => UserEntity, { name: 'project_members_user_id_foreign', onDelete: 'CASCADE' })
+  @PrimaryColumn({ type: 'uuid' })
+  @ForeignKey(() => UserEntity, { onDelete: 'CASCADE' })
   userId!: string;
 
-  @Column({ name: 'role', type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 20 })
   role!: ProjectRole;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt!: Date;
 }

@@ -9,27 +9,22 @@ import {
 } from 'typeorm';
 import type { User } from '#domain/users/user.js';
 
-@Entity({ name: 'users' })
-@Unique('users_email_unique', ['email'])
+@Entity('users')
+@Unique(['email'])
 @Check('users_email_check', 'email = lower(email)')
 export class UserEntity implements User {
-  @PrimaryColumn({
-    name: 'id',
-    type: 'uuid',
-    default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'users_pkey',
-  })
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
-  @Column({ name: 'email', type: 'varchar', length: 320 })
+  @Column({ type: 'varchar', length: 320 })
   email!: string;
 
-  @Column({ name: 'full_name', type: 'varchar', length: 200 })
+  @Column({ type: 'varchar', length: 200 })
   fullName!: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt!: Date;
 }

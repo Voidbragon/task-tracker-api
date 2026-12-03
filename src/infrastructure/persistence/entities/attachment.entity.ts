@@ -10,27 +10,22 @@ import {
 import type { Attachment } from '#domain/attachments/attachment.js';
 import { TaskEntity } from './task.entity.js';
 
-@Entity({ name: 'attachments' })
-@Index('attachments_task_id_created_at_index', ['taskId', 'createdAt'])
+@Entity('attachments')
+@Index(['taskId', 'createdAt'])
 export class AttachmentEntity implements Attachment {
-  @PrimaryColumn({
-    name: 'id',
-    type: 'uuid',
-    default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'attachments_pkey',
-  })
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
-  @Column({ name: 'task_id', type: 'uuid' })
-  @ForeignKey(() => TaskEntity, { name: 'attachments_task_id_foreign', onDelete: 'CASCADE' })
+  @Column({ type: 'uuid' })
+  @ForeignKey(() => TaskEntity, { onDelete: 'CASCADE' })
   taskId!: string;
 
-  @Column({ name: 'name', type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 255 })
   name!: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt!: Date;
 }

@@ -2,6 +2,7 @@ import type { DataSourceOptions } from 'typeorm';
 import type { DatabaseConfig } from '#config/database.config.js';
 import { entities } from './entities/index.js';
 import { migrations } from './migrations/index.js';
+import { SnakeCaseNamingStrategy } from './snake-case-naming-strategy.js';
 
 export function dataSourceOptions(database: DatabaseConfig): DataSourceOptions {
   return {
@@ -13,6 +14,7 @@ export function dataSourceOptions(database: DatabaseConfig): DataSourceOptions {
     password: database.password,
     entities,
     migrations,
+    namingStrategy: new SnakeCaseNamingStrategy(),
     synchronize: false,
   };
 }

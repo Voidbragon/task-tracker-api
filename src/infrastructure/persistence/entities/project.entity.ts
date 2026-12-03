@@ -9,30 +9,25 @@ import {
 } from 'typeorm';
 import type { Project } from '#domain/projects/project.js';
 
-@Entity({ name: 'projects' })
-@Unique('projects_key_unique', ['key'])
+@Entity('projects')
+@Unique(['key'])
 @Check('projects_key_check', "key ~ '^[A-Z][A-Z0-9]{1,9}$'")
 export class ProjectEntity implements Project {
-  @PrimaryColumn({
-    name: 'id',
-    type: 'uuid',
-    default: () => 'uuidv7()',
-    primaryKeyConstraintName: 'projects_pkey',
-  })
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
-  @Column({ name: 'key', type: 'varchar', length: 10 })
+  @Column({ type: 'varchar', length: 10 })
   key!: string;
 
-  @Column({ name: 'name', type: 'varchar', length: 200 })
+  @Column({ type: 'varchar', length: 200 })
   name!: string;
 
-  @Column({ name: 'description', type: 'varchar', length: 5000, nullable: true })
+  @Column({ type: 'varchar', length: 5000, nullable: true })
   description!: string | null;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt!: Date;
 }
