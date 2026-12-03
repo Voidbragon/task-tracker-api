@@ -35,7 +35,6 @@ export class CreateTaskCommentsTable1796299200005 implements MigrationInterface 
             onDelete: 'SET NULL',
           },
         ],
-        checks: [{ name: 'task_comments_body_check', expression: "btrim(body) <> ''" }],
         indices: [
           {
             name: 'task_comments_task_id_created_at_index',

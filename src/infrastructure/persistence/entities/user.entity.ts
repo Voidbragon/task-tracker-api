@@ -11,7 +11,7 @@ import type { User } from '../../../domain/users/user.js';
 
 @Entity({ name: 'users' })
 @Unique('users_email_unique', ['email'])
-@Check('users_email_check', "email = lower(email)")
+@Check('users_email_check', 'email = lower(email)')
 export class UserEntity implements User {
   @PrimaryColumn({
     name: 'id',

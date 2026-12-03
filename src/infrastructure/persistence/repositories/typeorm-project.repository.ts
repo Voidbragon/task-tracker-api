@@ -41,6 +41,10 @@ export class TypeOrmProjectRepository extends ProjectRepository {
     return this.projects.findOneBy({ id });
   }
 
+  findByIdForUpdate(id: string): Promise<Project | null> {
+    return this.projects.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+  }
+
   async findPageByMember(userId: string, page: PageRequest): Promise<Page<Project>> {
     const [items, total] = await this.projects
       .createQueryBuilder('project')

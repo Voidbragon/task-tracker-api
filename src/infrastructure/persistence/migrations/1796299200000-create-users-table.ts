@@ -19,9 +19,7 @@ export class CreateUsersTable1796299200000 implements MigrationInterface {
           { name: 'updated_at', type: 'timestamptz', default: 'now()' },
         ],
         uniques: [{ name: 'users_email_unique', columnNames: ['email'] }],
-        checks: [
-          { name: 'users_email_check', expression: "email = lower(email)" },
-        ],
+        checks: [{ name: 'users_email_check', expression: 'email = lower(email)' }],
       }),
     );
   }

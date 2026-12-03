@@ -20,9 +20,7 @@ export class CreateProjectsTable1796299200001 implements MigrationInterface {
           { name: 'updated_at', type: 'timestamptz', default: 'now()' },
         ],
         uniques: [{ name: 'projects_key_unique', columnNames: ['key'] }],
-        checks: [
-          { name: 'projects_key_check', expression: "key ~ '^[A-Z][A-Z0-9]{1,9}$'" },
-        ],
+        checks: [{ name: 'projects_key_check', expression: "key ~ '^[A-Z][A-Z0-9]{1,9}$'" }],
       }),
     );
   }

@@ -20,6 +20,7 @@ import { UserEntity } from './user.entity.js';
   onDelete: 'SET NULL',
 })
 @Check('tasks_status_check', "status IN ('todo', 'in_progress', 'in_review', 'done')")
+@Index('tasks_project_id_due_date_id_index', ['projectId', 'dueDate', 'id'])
 @Index('tasks_project_id_status_due_date_index', ['projectId', 'status', 'dueDate'])
 @Index('tasks_project_id_assignee_id_index', ['projectId', 'assigneeId'])
 @Index('tasks_created_by_id_index', ['createdById'])

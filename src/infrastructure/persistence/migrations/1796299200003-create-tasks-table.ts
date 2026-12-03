@@ -54,6 +54,10 @@ export class CreateTasksTable1796299200003 implements MigrationInterface {
         ],
         indices: [
           {
+            name: 'tasks_project_id_due_date_id_index',
+            columnNames: ['project_id', 'due_date', 'id'],
+          },
+          {
             name: 'tasks_project_id_status_due_date_index',
             columnNames: ['project_id', 'status', 'due_date'],
           },

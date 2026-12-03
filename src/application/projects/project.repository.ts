@@ -14,6 +14,7 @@ export interface ProjectChanges {
 
 export abstract class ProjectRepository {
   abstract findById(id: string): Promise<Project | null>;
+  abstract findByIdForUpdate(id: string): Promise<Project | null>;
   abstract findPageByMember(userId: string, page: PageRequest): Promise<Page<Project>>;
   abstract create(project: NewProject): Promise<Project>;
   abstract update(id: string, changes: ProjectChanges): Promise<Project | null>;
