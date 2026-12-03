@@ -40,10 +40,10 @@ describe('Demo sign-in', () => {
     const projects = await request(api.getHttpServer())
       .get('/api/projects')
       .set(apiVersion)
-      .set('Authorization', `Bearer ${login.body.data.accessToken}`);
+      .set('Authorization', `Bearer ${login.body.accessToken}`);
 
     expect(login.status).toBe(200);
-    expect(login.body.data).toMatchObject({ tokenType: 'Bearer', expiresAt: expect.any(String) });
+    expect(login.body).toMatchObject({ tokenType: 'Bearer', expiresAt: expect.any(String) });
     expect(projects.status).toBe(200);
   });
 
@@ -62,7 +62,7 @@ describe('Demo sign-in', () => {
     const response = await request(api.getHttpServer())
       .get('/api/projects')
       .set(apiVersion)
-      .set('Authorization', `Bearer ${login.body.data.accessToken}`);
+      .set('Authorization', `Bearer ${login.body.accessToken}`);
 
     expect(response.status).toBe(401);
   });

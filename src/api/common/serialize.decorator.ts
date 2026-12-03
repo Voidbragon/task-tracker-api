@@ -3,9 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 import { PageMeta } from './envelope.js';
 
-export type EnvelopeKind = 'data' | 'page';
-
-export const Envelope = Reflector.createDecorator<EnvelopeKind>();
+export const Paged = Reflector.createDecorator<boolean>();
 
 interface SerializeDecoratorOptions {
   readonly description: string;
@@ -17,26 +15,20 @@ export function Serialize(
   serializer: Type<unknown>,
   options: SerializeDecoratorOptions,
 ): MethodDecorator {
-  const item = { $ref: getSchemaPath(serializer) };
   return applyDecorators(
-    Envelope('data'),
     SerializeOptions({ type: serializer, excludeExtraneousValues: true }),
-    ApiExtraModels(serializer),
     ApiResponse({
       status: options.status ?? HttpStatus.OK,
       description: options.description,
-      schema: {
-        type: 'object',
-        required: ['data'],
-        properties: { data: options.isArray === true ? { type: 'array', items: item } : item },
-      },
+      type: serializer,
+      isArray: options.isArray ?? false,
     }),
   );
 }
 
 export function SerializePage(serializer: Type<unknown>, description: string): MethodDecorator {
   return applyDecorators(
-    Envelope('page'),
+    Paged(true),
     SerializeOptions({ type: serializer, excludeExtraneousValues: true }),
     ApiExtraModels(serializer, PageMeta),
     ApiResponse({

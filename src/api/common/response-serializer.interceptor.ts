@@ -9,8 +9,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { map, type Observable } from 'rxjs';
 import type { Page } from '#application/common/pagination.js';
-import { DataResponse, PageMeta, PageResponse } from './envelope.js';
-import { Envelope, type EnvelopeKind } from './serialize.decorator.js';
+import { PageMeta, PageResponse } from './envelope.js';
+import { Paged } from './serialize.decorator.js';
 
 @Injectable()
 export class ResponseSerializerInterceptor extends ClassSerializerInterceptor {
@@ -19,17 +19,14 @@ export class ResponseSerializerInterceptor extends ClassSerializerInterceptor {
   }
 
   override intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
-    const kind = this.metadata.get(Envelope, context.getHandler());
-    return super.intercept(context, { handle: () => this.envelop(kind, next) });
+    const paged = this.metadata.get(Paged, context.getHandler());
+    return super.intercept(context, paged ? { handle: () => this.enveloped(next) } : next);
   }
 
   override serialize(
     response: PlainLiteralObject | PlainLiteralObject[],
     options: ClassSerializerContextOptions,
   ): PlainLiteralObject | PlainLiteralObject[] {
-    if (response instanceof DataResponse) {
-      return new DataResponse(super.serialize(response.data, options));
-    }
     if (response instanceof PageResponse) {
       const items: PlainLiteralObject[] = response.data;
       return new PageResponse(
@@ -40,18 +37,7 @@ export class ResponseSerializerInterceptor extends ClassSerializerInterceptor {
     return super.serialize(response, options);
   }
 
-  private envelop(kind: EnvelopeKind | undefined, next: CallHandler): Observable<unknown> {
-    switch (kind) {
-      case 'data':
-        return next.handle().pipe(map((data: unknown) => new DataResponse(data)));
-      case 'page':
-        return this.paged(next);
-      default:
-        return next.handle();
-    }
-  }
-
-  private paged(
+  private enveloped(
     next: CallHandler<Page<PlainLiteralObject>>,
   ): Observable<PageResponse<PlainLiteralObject>> {
     return next

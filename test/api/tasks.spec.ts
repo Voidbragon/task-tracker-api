@@ -30,7 +30,7 @@ describe('Tasks', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(response.body.data).toMatchObject({
+    expect(response.body).toMatchObject({
       status: 'todo',
       assignee: { id: member.id, email: member.email },
       createdBy: { id: member.id },
@@ -80,7 +80,7 @@ describe('Tasks', () => {
     });
 
     expect(response.status).toBe(200);
-    expect(response.body.data.status).toBe('in_review');
+    expect(response.body.status).toBe('in_review');
   });
 
   it('deletes a task', async () => {

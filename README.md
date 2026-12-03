@@ -128,7 +128,7 @@ flowchart LR
 - **Contracts.** A service or a repository is an abstract class: the type its consumer depends
   on and its injection token at once (`Abstract*Service` → `*Service`).
 - **Controllers.** Validate, call the service, return its result. `@Serialize` names the
-  response class; an interceptor wraps it in `{ data }` or `{ data, meta }`.
+  response class; a resource is sent as it is, a page as `{ data, meta }`.
 - **Access.** `ProjectAccess` checks membership and role. What a user cannot see answers `404`,
   not `403`, so its existence does not leak.
 - **Transactions.** The `UnitOfWork` port runs on `@nestjs-cls/transactional`; repositories take

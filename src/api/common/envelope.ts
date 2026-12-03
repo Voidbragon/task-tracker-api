@@ -17,10 +17,6 @@ export class PageMeta {
   }
 }
 
-export class DataResponse<T> {
-  constructor(readonly data: T) {}
-}
-
 export class PageResponse<T> {
   constructor(
     readonly data: T[],

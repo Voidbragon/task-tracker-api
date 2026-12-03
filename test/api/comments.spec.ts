@@ -41,7 +41,7 @@ describe('Comments', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(response.body.data).toMatchObject({
+    expect(response.body).toMatchObject({
       body: 'Calculation attached.',
       author: { id: author.id },
     });
@@ -58,8 +58,8 @@ describe('Comments', () => {
     });
 
     expect(response.status).toBe(200);
-    expect(response.body.data.body).toBe('Calculation v2 attached.');
-    expect(new Date(response.body.data.updatedAt).getTime()).toBeGreaterThan(
+    expect(response.body.body).toBe('Calculation v2 attached.');
+    expect(new Date(response.body.updatedAt).getTime()).toBeGreaterThan(
       comment.updatedAt.getTime(),
     );
   });

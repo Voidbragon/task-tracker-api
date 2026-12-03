@@ -37,10 +37,10 @@ describe('Projects', () => {
     const call = as(api, user);
     const created = await call('post', '/api/projects').send({ key: 'BRIDGE', name: 'Bridge' });
 
-    const members = await call('get', `/api/projects/${created.body.data.id}/members`);
+    const members = await call('get', `/api/projects/${created.body.id}/members`);
 
     expect(created.status).toBe(201);
-    expect(members.body.data).toMatchObject([{ user: { id: user.id }, role: 'owner' }]);
+    expect(members.body).toMatchObject([{ user: { id: user.id }, role: 'owner' }]);
   });
 
   it('refuses a key another project already uses', async () => {

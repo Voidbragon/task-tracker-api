@@ -27,7 +27,7 @@ describe('HTTP contract', () => {
       const response = await request(api.getHttpServer()).get('/api/health');
 
       expect(response.status).toBe(200);
-      expect(response.body).toEqual({ data: { status: 'ok' } });
+      expect(response.body).toEqual({ status: 'ok' });
     });
 
     it('refuses a protected endpoint called without a token', async () => {
@@ -105,7 +105,7 @@ describe('HTTP contract', () => {
       await api.close();
     });
 
-    it('answers a valid request with the created resource in the data envelope', async () => {
+    it('answers a valid request with the created resource itself', async () => {
       const response = await call('post', '/api/projects').send({
         key: 'BRIDGE',
         name: 'Pedestrian bridge',
@@ -113,14 +113,12 @@ describe('HTTP contract', () => {
 
       expect(response.status).toBe(201);
       expect(response.body).toEqual({
-        data: {
-          id: expect.any(String),
-          key: 'BRIDGE',
-          name: 'Pedestrian bridge',
-          description: null,
-          createdAt: expect.any(String),
-          updatedAt: expect.any(String),
-        },
+        id: expect.any(String),
+        key: 'BRIDGE',
+        name: 'Pedestrian bridge',
+        description: null,
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
       });
     });
 
@@ -317,7 +315,7 @@ describe('HTTP contract', () => {
       const response = await upload();
 
       expect(response.status).toBe(201);
-      expect(response.body.data).toMatchObject({
+      expect(response.body).toMatchObject({
         taskId,
         name: 'креслення-прогону.dwg',
         latestVersion: {

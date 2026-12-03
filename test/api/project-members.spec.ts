@@ -44,7 +44,7 @@ describe('Project members', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(response.body.data).toMatchObject({ user: { id: newcomer.id }, role: 'member' });
+    expect(response.body).toMatchObject({ user: { id: newcomer.id }, role: 'member' });
   });
 
   it('refuses to add an email no user has', async () => {
@@ -92,7 +92,7 @@ describe('Project members', () => {
     const response = await call('patch', membersPath(owner.id)).send({ role: 'member' });
 
     expect(response.status).toBe(200);
-    expect(response.body.data.role).toBe('member');
+    expect(response.body.role).toBe('member');
   });
 
   it('lets a member leave the project', async () => {
@@ -122,6 +122,6 @@ describe('Project members', () => {
     const response = await call('get', `/api/tasks/${task.id}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.data.assignee).toBeNull();
+    expect(response.body.assignee).toBeNull();
   });
 });

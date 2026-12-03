@@ -56,7 +56,7 @@ describe('Attachments', () => {
 
   it('adds an uploaded revision as the next version and lists the newest one', async () => {
     const created = await attach(revisionA, 'deck-plate.dxf');
-    const attachmentId: string = created.body.data.id;
+    const attachmentId: string = created.body.id;
 
     const added = await call('post', `/api/attachments/${attachmentId}/versions`).attach(
       'file',
@@ -67,18 +67,16 @@ describe('Attachments', () => {
     const versions = await call('get', `/api/attachments/${attachmentId}/versions`);
 
     expect(added.status).toBe(201);
-    expect(added.body.data).toMatchObject({ version: 2, originalName: 'deck-plate-rev-b.dxf' });
-    expect(listed.body.data).toMatchObject([
+    expect(added.body).toMatchObject({ version: 2, originalName: 'deck-plate-rev-b.dxf' });
+    expect(listed.body).toMatchObject([
       { id: attachmentId, name: 'deck-plate.dxf', latestVersion: { version: 2 } },
     ]);
-    expect(versions.body.data.map((version: { version: number }) => version.version)).toEqual([
-      2, 1,
-    ]);
+    expect(versions.body.map((version: { version: number }) => version.version)).toEqual([2, 1]);
   });
 
   it('downloads an earlier version byte for byte under its original name', async () => {
     const created = await attach(revisionA, 'креслення.dxf');
-    const attachmentId: string = created.body.data.id;
+    const attachmentId: string = created.body.id;
     await call('post', `/api/attachments/${attachmentId}/versions`).attach(
       'file',
       revisionB,
@@ -103,10 +101,7 @@ describe('Attachments', () => {
   it('answers a version number the attachment does not have with its own error', async () => {
     const created = await attach(revisionA, 'deck-plate.dxf');
 
-    const response = await call(
-      'get',
-      `/api/attachments/${created.body.data.id}/versions/2/content`,
-    );
+    const response = await call('get', `/api/attachments/${created.body.id}/versions/2/content`);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('ATTACHMENT_VERSION_NOT_FOUND');
@@ -116,10 +111,7 @@ describe('Attachments', () => {
     const created = await attach(revisionA, 'deck-plate.dxf');
     const outsider = await factory.user();
 
-    const response = await as(api, outsider)(
-      'get',
-      `/api/attachments/${created.body.data.id}/versions`,
-    );
+    const response = await as(api, outsider)('get', `/api/attachments/${created.body.id}/versions`);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('ATTACHMENT_NOT_FOUND');
@@ -127,14 +119,14 @@ describe('Attachments', () => {
 
   it('removes the files of every version when the attachment is deleted', async () => {
     const created = await attach(revisionA, 'deck-plate.dxf');
-    await call('post', `/api/attachments/${created.body.data.id}/versions`).attach(
+    await call('post', `/api/attachments/${created.body.id}/versions`).attach(
       'file',
       revisionB,
       'b.dxf',
     );
     const before = await storedFiles();
 
-    const response = await call('delete', `/api/attachments/${created.body.data.id}`);
+    const response = await call('delete', `/api/attachments/${created.body.id}`);
 
     const after = await storedFiles();
     expect(response.status).toBe(204);
