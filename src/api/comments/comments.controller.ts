@@ -11,16 +11,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AbstractCommentService } from '#application/comments/abstract-comment.service.js';
-import type { CommentDto } from '#application/comments/comment.dto.js';
-import type { Actor } from '#application/common/actor.js';
-import { ErrorCode } from '#application/common/error-code.js';
-import type { Page } from '#application/common/pagination.js';
 import { CurrentActor } from '#api/auth/current-actor.decorator.js';
 import { Protected } from '#api/auth/protected.decorator.js';
 import { ApiVersionHeader } from '#api/common/api-version.js';
 import { ApiErrors } from '#api/common/openapi.js';
 import { Serialize, SerializePage } from '#api/common/serialize.decorator.js';
+import { AbstractCommentService } from '#application/comments/abstract-comment.service.js';
+import type { CommentDto } from '#application/comments/comment.dto.js';
+import type { Actor } from '#application/common/actor.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import type { Page } from '#application/common/pagination.js';
 import {
   CommentListQuery,
   CommentParams,

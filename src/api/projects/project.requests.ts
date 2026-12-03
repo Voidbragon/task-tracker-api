@@ -11,8 +11,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import type { CreateProjectData, UpdateProjectData } from '#application/projects/project.dto.js';
 import { IfPresent, Trim, TrimToNull } from '#api/common/input-rules.js';
+import type { CreateProjectData, UpdateProjectData } from '#application/projects/project.dto.js';
 
 export class ProjectParams {
   @ApiProperty({ format: 'uuid', description: 'Project id' })

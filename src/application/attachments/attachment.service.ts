@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { AttachmentVersion } from '#domain/attachments/attachment-version.js';
-import type { Attachment } from '#domain/attachments/attachment.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
 import { ErrorCode } from '#application/common/error-code.js';
 import { UnitOfWork } from '#application/common/unit-of-work.js';
 import { ProjectAccess } from '#application/projects/project-access.js';
 import { UserSummaries, type UserSummaryLookup } from '#application/users/user-summaries.js';
+import type { AttachmentVersion } from '#domain/attachments/attachment-version.js';
+import type { Attachment } from '#domain/attachments/attachment.js';
 import { AbstractAttachmentService } from './abstract-attachment.service.js';
 import { AttachmentFiles } from './attachment-files.js';
 import {
@@ -19,8 +19,8 @@ import type {
   AttachmentVersionDto,
   UploadedFileData,
 } from './attachment.dto.js';
-import { FileStorage, type StoredFile } from './file-storage.js';
 import { AttachmentRepository } from './attachment.repository.js';
+import { FileStorage, type StoredFile } from './file-storage.js';
 
 @Injectable()
 export class AttachmentService extends AbstractAttachmentService {

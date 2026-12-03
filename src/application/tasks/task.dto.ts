@@ -1,6 +1,6 @@
-import type { TaskStatus } from '#domain/tasks/task-status.js';
 import type { PageRequest } from '#application/common/pagination.js';
 import type { UserSummaryDto } from '#application/users/user.dto.js';
+import type { TaskStatus } from '#domain/tasks/task-status.js';
 
 export interface TaskDto {
   readonly id: string;

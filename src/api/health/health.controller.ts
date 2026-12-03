@@ -1,9 +1,9 @@
 import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ErrorCode } from '#application/common/error-code.js';
-import { ReadinessProbe } from '#application/health/readiness-probe.js';
 import { ApiErrors } from '#api/common/openapi.js';
 import { Serialize } from '#api/common/serialize.decorator.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { ReadinessProbe } from '#application/health/readiness-probe.js';
 import { HealthSerializer } from './health.serializer.js';
 
 @ApiTags('Service')

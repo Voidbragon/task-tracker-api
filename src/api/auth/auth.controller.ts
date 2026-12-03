@@ -1,11 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AbstractAuthService } from '#application/auth/abstract-auth.service.js';
-import type { AccessTokenDto } from '#application/auth/auth.dto.js';
-import { ErrorCode } from '#application/common/error-code.js';
 import { ApiVersionHeader } from '#api/common/api-version.js';
 import { ApiErrors } from '#api/common/openapi.js';
 import { Serialize } from '#api/common/serialize.decorator.js';
+import { AbstractAuthService } from '#application/auth/abstract-auth.service.js';
+import type { AccessTokenDto } from '#application/auth/auth.dto.js';
+import { ErrorCode } from '#application/common/error-code.js';
 import { AccessTokenSerializer } from './access-token.serializer.js';
 import { DemoLoginRequest } from './auth.requests.js';
 

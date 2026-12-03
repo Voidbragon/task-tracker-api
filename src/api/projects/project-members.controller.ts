@@ -10,15 +10,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Actor } from '#application/common/actor.js';
-import { ErrorCode } from '#application/common/error-code.js';
-import { AbstractProjectMemberService } from '#application/projects/abstract-project-member.service.js';
-import type { ProjectMemberDto } from '#application/projects/project-member.dto.js';
 import { CurrentActor } from '#api/auth/current-actor.decorator.js';
 import { Protected } from '#api/auth/protected.decorator.js';
 import { ApiVersionHeader } from '#api/common/api-version.js';
 import { ApiErrors } from '#api/common/openapi.js';
 import { Serialize } from '#api/common/serialize.decorator.js';
+import type { Actor } from '#application/common/actor.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import { AbstractProjectMemberService } from '#application/projects/abstract-project-member.service.js';
+import type { ProjectMemberDto } from '#application/projects/project-member.dto.js';
 import {
   AddProjectMemberRequest,
   ChangeProjectMemberRoleRequest,

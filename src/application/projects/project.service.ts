@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ProjectRole } from '#domain/projects/project-role.js';
-import type { Project } from '#domain/projects/project.js';
 import { AttachmentFiles } from '#application/attachments/attachment-files.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
 import { ErrorCode } from '#application/common/error-code.js';
 import type { Page, PageRequest } from '#application/common/pagination.js';
 import { UnitOfWork } from '#application/common/unit-of-work.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import type { Project } from '#domain/projects/project.js';
 import { AbstractProjectService } from './abstract-project.service.js';
 import { ProjectAccess } from './project-access.js';
 import { ProjectMemberRepository } from './project-member.repository.js';

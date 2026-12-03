@@ -1,6 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { TaskStatus } from '#domain/tasks/task-status.js';
-import type { Task } from '#domain/tasks/task.js';
 import { AttachmentFiles } from '#application/attachments/attachment-files.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
@@ -8,6 +6,8 @@ import { ErrorCode } from '#application/common/error-code.js';
 import type { Page } from '#application/common/pagination.js';
 import { ProjectAccess } from '#application/projects/project-access.js';
 import { UserSummaries, type UserSummaryLookup } from '#application/users/user-summaries.js';
+import { TaskStatus } from '#domain/tasks/task-status.js';
+import type { Task } from '#domain/tasks/task.js';
 import { AbstractTaskService } from './abstract-task.service.js';
 import type { CreateTaskData, TaskDto, TaskListCriteria, UpdateTaskData } from './task.dto.js';
 import { TaskRepository } from './task.repository.js';

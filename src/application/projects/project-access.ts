@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { ProjectMember } from '#domain/projects/project-member.js';
-import { ProjectRole } from '#domain/projects/project-role.js';
-import type { Task } from '#domain/tasks/task.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
 import { ErrorCode } from '#application/common/error-code.js';
 import { TaskRepository } from '#application/tasks/task.repository.js';
+import type { ProjectMember } from '#domain/projects/project-member.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
+import type { Task } from '#domain/tasks/task.js';
 import { ProjectMemberRepository } from './project-member.repository.js';
 
 export interface TaskAccess {

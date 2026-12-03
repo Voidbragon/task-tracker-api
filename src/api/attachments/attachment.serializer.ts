@@ -1,11 +1,11 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';
+import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 import type {
   AttachmentDto,
   AttachmentVersionDto,
 } from '#application/attachments/attachment.dto.js';
 import type { AttachmentMetadata } from '#domain/attachments/attachment-version.js';
-import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 
 @ApiSchema({ name: 'AttachmentVersionResponse' })
 export class AttachmentVersionSerializer implements AttachmentVersionDto {

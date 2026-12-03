@@ -1,6 +1,6 @@
 import type { Readable } from 'node:stream';
-import type { AttachmentMetadata } from '#domain/attachments/attachment-version.js';
 import type { UserSummaryDto } from '#application/users/user.dto.js';
+import type { AttachmentMetadata } from '#domain/attachments/attachment-version.js';
 
 export interface AttachmentVersionDto {
   readonly id: string;

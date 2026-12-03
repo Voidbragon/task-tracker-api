@@ -1,8 +1,8 @@
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
+import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 import type { TaskDto } from '#application/tasks/task.dto.js';
 import { TaskStatus } from '#domain/tasks/task-status.js';
-import { UserSummarySerializer } from '#api/users/user-summary.serializer.js';
 
 @ApiSchema({ name: 'TaskResponse' })
 export class TaskSerializer implements TaskDto {

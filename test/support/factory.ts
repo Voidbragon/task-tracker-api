@@ -2,10 +2,10 @@ import type { DataSource } from 'typeorm';
 import { ProjectRole } from '#domain/projects/project-role.js';
 import { TaskStatus } from '#domain/tasks/task-status.js';
 import { AttachmentVersionEntity } from '#infrastructure/persistence/entities/attachment-version.entity.js';
+import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { CommentEntity } from '#infrastructure/persistence/entities/comment.entity.js';
 import { ProjectMemberEntity } from '#infrastructure/persistence/entities/project-member.entity.js';
 import { ProjectEntity } from '#infrastructure/persistence/entities/project.entity.js';
-import { AttachmentEntity } from '#infrastructure/persistence/entities/attachment.entity.js';
 import { TaskEntity } from '#infrastructure/persistence/entities/task.entity.js';
 import { UserEntity } from '#infrastructure/persistence/entities/user.entity.js';
 

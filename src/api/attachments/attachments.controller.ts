@@ -20,6 +20,11 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { CurrentActor } from '#api/auth/current-actor.decorator.js';
+import { Protected } from '#api/auth/protected.decorator.js';
+import { ApiVersionHeader } from '#api/common/api-version.js';
+import { ApiErrors } from '#api/common/openapi.js';
+import { Serialize } from '#api/common/serialize.decorator.js';
 import { AbstractAttachmentService } from '#application/attachments/abstract-attachment.service.js';
 import type {
   AttachmentDto,
@@ -28,11 +33,6 @@ import type {
 } from '#application/attachments/attachment.dto.js';
 import type { Actor } from '#application/common/actor.js';
 import { ErrorCode } from '#application/common/error-code.js';
-import { CurrentActor } from '#api/auth/current-actor.decorator.js';
-import { Protected } from '#api/auth/protected.decorator.js';
-import { ApiVersionHeader } from '#api/common/api-version.js';
-import { ApiErrors } from '#api/common/openapi.js';
-import { Serialize } from '#api/common/serialize.decorator.js';
 import { AttachmentFilePipe } from './attachment-file.pipe.js';
 import { AttachmentUploadInterceptor } from './attachment-upload.interceptor.js';
 import {

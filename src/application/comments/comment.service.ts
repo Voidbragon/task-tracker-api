@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { Comment } from '#domain/comments/comment.js';
-import { ProjectRole } from '#domain/projects/project-role.js';
 import type { Actor } from '#application/common/actor.js';
 import { ApplicationError } from '#application/common/application-error.js';
 import { ErrorCode } from '#application/common/error-code.js';
 import type { Page, PageRequest } from '#application/common/pagination.js';
 import { ProjectAccess, type TaskAccess } from '#application/projects/project-access.js';
 import { UserSummaries, type UserSummaryLookup } from '#application/users/user-summaries.js';
+import type { Comment } from '#domain/comments/comment.js';
+import { ProjectRole } from '#domain/projects/project-role.js';
 import { AbstractCommentService } from './abstract-comment.service.js';
 import type { CommentDto, CreateCommentData, UpdateCommentData } from './comment.dto.js';
 import { CommentRepository } from './comment.repository.js';

@@ -11,16 +11,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Actor } from '#application/common/actor.js';
-import { ErrorCode } from '#application/common/error-code.js';
-import type { Page } from '#application/common/pagination.js';
-import { AbstractProjectService } from '#application/projects/abstract-project.service.js';
-import type { ProjectDto } from '#application/projects/project.dto.js';
 import { CurrentActor } from '#api/auth/current-actor.decorator.js';
 import { Protected } from '#api/auth/protected.decorator.js';
 import { ApiVersionHeader } from '#api/common/api-version.js';
 import { ApiErrors } from '#api/common/openapi.js';
 import { Serialize, SerializePage } from '#api/common/serialize.decorator.js';
+import type { Actor } from '#application/common/actor.js';
+import { ErrorCode } from '#application/common/error-code.js';
+import type { Page } from '#application/common/pagination.js';
+import { AbstractProjectService } from '#application/projects/abstract-project.service.js';
+import type { ProjectDto } from '#application/projects/project.dto.js';
 import {
   CreateProjectRequest,
   ProjectListQuery,
