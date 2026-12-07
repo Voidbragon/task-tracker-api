@@ -39,11 +39,10 @@ export class AttachmentService extends AbstractAttachmentService {
   async list(actor: Actor, taskId: string): Promise<AttachmentDto[]> {
     await this.access.task(actor, taskId);
     const attachments = await this.attachments.findByTask(taskId);
-    const latest = await this.versions.findLatest(attachments.map((attachment) => attachment.id));
-    const users = await this.uploadersOf(latest);
-    const latestById = new Map(latest.map((version) => [version.attachmentId, version]));
+    const latest = await this.versions.findLatestByTask(taskId);
+    const users = await this.uploadersOf(latest.values());
     return attachments.flatMap((attachment) => {
-      const version = latestById.get(attachment.id);
+      const version = latest.get(attachment.id);
       return version === undefined ? [] : [this.toDto(attachment, version, users)];
     });
   }
@@ -150,8 +149,8 @@ export class AttachmentService extends AbstractAttachmentService {
     };
   }
 
-  private uploadersOf(versions: readonly AttachmentVersion[]): Promise<UserSummaryLookup> {
-    return this.summaries.load(versions.map((version) => version.uploadedById));
+  private uploadersOf(versions: Iterable<AttachmentVersion>): Promise<UserSummaryLookup> {
+    return this.summaries.load(Array.from(versions, (version) => version.uploadedById));
   }
 
   private toDto(

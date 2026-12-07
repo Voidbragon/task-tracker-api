@@ -91,19 +91,20 @@ describe('TypeOrmAttachmentVersionRepository', () => {
     expect(listed.map((version) => version.version)).toEqual([2, 1]);
   });
 
-  it('finds the newest version of each attachment asked for', async () => {
+  it('finds the newest version of each attachment of a task and nothing outside it', async () => {
     const task = await factory.task(await factory.project());
     const drawing = await factory.attachment(task);
     const report = await factory.attachment(task);
     await versions.addNext(upload(drawing));
     const newestDrawing = await versions.addNext(upload(drawing));
     const onlyReport = await versions.addNext(upload(report));
+    await factory.version(await factory.attachment(await factory.task(await factory.project())));
 
-    const latest = await versions.findLatest([drawing.id, report.id]);
+    const latest = await versions.findLatestByTask(task.id);
 
-    expect(latest.map((version) => version.id).toSorted()).toEqual(
-      [newestDrawing.id, onlyReport.id].toSorted(),
-    );
+    expect(latest.size).toBe(2);
+    expect(latest.get(drawing.id)?.id).toBe(newestDrawing.id);
+    expect(latest.get(report.id)?.id).toBe(onlyReport.id);
   });
 
   it('finds the storage keys of a project, a task or an attachment and nothing outside it', async () => {

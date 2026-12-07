@@ -16,9 +16,10 @@ export class UserSummaries {
   constructor(private readonly users: UserRepository) {}
 
   async load(userIds: readonly (string | null)[]): Promise<UserSummaryLookup> {
-    const ids = [...new Set(userIds.filter((id): id is string => id !== null))];
-    const users = ids.length === 0 ? [] : await this.users.findByIds(ids);
-    return new UserSummaryLookup(new Map(users.map((user) => [user.id, this.summaryOf(user)])));
+    const ids = new Set(userIds.filter((id) => id !== null));
+    const users = ids.size === 0 ? [] : await this.users.findByIds([...ids]);
+    const summaries = new Map(users.map((user) => [user.id, this.summaryOf(user)]));
+    return new UserSummaryLookup(summaries);
   }
 
   summaryOf(user: User): UserSummaryDto {

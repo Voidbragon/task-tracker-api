@@ -20,7 +20,7 @@ export type StorageKeyScope =
 export abstract class AttachmentVersionRepository {
   abstract find(attachmentId: string, version: number): Promise<AttachmentVersion | null>;
   abstract findByAttachment(attachmentId: string): Promise<AttachmentVersion[]>;
-  abstract findLatest(attachmentIds: readonly string[]): Promise<AttachmentVersion[]>;
+  abstract findLatestByTask(taskId: string): Promise<ReadonlyMap<string, AttachmentVersion>>;
   abstract findStorageKeys(scope: StorageKeyScope): Promise<string[]>;
   abstract addNext(version: NewAttachmentVersion): Promise<AttachmentVersion>;
 }

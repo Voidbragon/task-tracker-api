@@ -1,7 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
-import { In, type Repository } from 'typeorm';
+import type { Repository } from 'typeorm';
 import {
   AttachmentVersionRepository,
   type NewAttachmentVersion,
@@ -30,17 +30,16 @@ export class TypeOrmAttachmentVersionRepository extends AttachmentVersionReposit
     return this.versions.find({ where: { attachmentId }, order: { version: 'DESC' } });
   }
 
-  findLatest(attachmentIds: readonly string[]): Promise<AttachmentVersion[]> {
-    if (attachmentIds.length === 0) {
-      return Promise.resolve([]);
-    }
-    return this.versions
+  async findLatestByTask(taskId: string): Promise<ReadonlyMap<string, AttachmentVersion>> {
+    const latest = await this.versions
       .createQueryBuilder('version')
+      .innerJoin(AttachmentEntity, 'attachment', 'attachment.id = version.attachmentId')
       .distinctOn(['version.attachmentId'])
-      .where({ attachmentId: In([...attachmentIds]) })
+      .where('attachment.taskId = :taskId', { taskId })
       .orderBy('version.attachmentId')
       .addOrderBy('version.version', 'DESC')
       .getMany();
+    return new Map(latest.map((version) => [version.attachmentId, version]));
   }
 
   async findStorageKeys(scope: StorageKeyScope): Promise<string[]> {
